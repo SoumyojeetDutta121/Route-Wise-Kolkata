@@ -1,0 +1,25 @@
+# Python virtual environment & bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables & local secrets
+.env
+
+# OSMnx cache & local SQLite database
+cache/
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+*.db-journal
+
+# Large road-graph files (uncomment if over 50 MB)
+# data/*.graphml
+# *.graphml
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/

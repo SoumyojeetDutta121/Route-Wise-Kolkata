@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RouteWise Kolkata</title>
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2313b995'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='55' fill='white'>➤</text></svg>">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <!-- Custom CSS -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <!-- Page-Specific Button, Routing Controls, Map Bottom Extras, Fuel Calculator & Loading Overlay Styling -->
+    <style>
+        .admin-login-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border: 1px solid #7565f5;
+            border-radius: 12px;
+            color: #7565f5;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            transition: all 0.25s ease;
+        }
+
+        .admin-login-link:hover {
+            background: #7565f5;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(117, 101, 245, 0.2);
+        }
+
+        .help-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            background: linear-gradient(105deg, #13b995, #0c9c9b);
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: 0 5px 15px rgba(19, 185, 149, 0.18);
+            transition: all 0.25s ease;
+        }
+
+        .help-nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(19, 185, 149, 0.28);
+        }
+
+        /* GPS Current Location Button */
+        .gps-btn {
+            background: rgba(19, 185, 149, 0.14);
+            border: 1px solid rgba(19, 185, 149, 0.35);
+            color: #13b995;
+            border-radius: 8px;
+            padding: 6px 9px;
+            font-size: 13px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .gps-btn:hover {
+            background: #13b995;
+            color: #ffffff;
+        }
+
+        .gps-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        /* Swap Button Row */
+        .connector-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 2px 0;
+        }
+
+        .swap-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(117, 101, 245, 0.35);
+            background: rgba(117, 101, 245, 0.12);
+            color: #7565f5;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .swap-btn:hover {
+            background: #7565f5;
+            color: #ffffff;
+            transform: rotate(180deg);
+        }
+
+        /* Fastest vs Shortest Toggle */
+        .route-mode-wrap {
+            margin: 14px 0 16px;
+        }
+
+        .route-mode-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .mode-btn {
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: transparent;
+            color: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #13b995;
+        }
+
+        .mode-btn.active {
+            background: rgba(19, 185, 149, 0.16);
+            border-color: #13b995;
+            color: #13b995;
+        }
+
+        /* Bottom-of-Map Route Details, Fuel Calculator & Explore Button */
+        .map-route-extras {
+            margin-top: 16px;
+            padding: 16px 18px;
+            border-radius: 16px;
+            background: rgba(19, 185, 149, 0.06);
+            border: 1px solid rgba(19, 185, 149, 0.24);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        #mapRouteExtras.hidden {
+            display: none;
+        }
+
+        #mapRouteExtras .route-details {
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .route-endpoints {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 28px;
+        }
+
+        #mapRouteExtras .route-details p {
+            margin: 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        #mapRouteExtras .green-dot,
+        #mapRouteExtras .red-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        #mapRouteExtras .green-dot {
+            background: #13b995;
+        }
+
+        #mapRouteExtras .red-dot {
+            background: #f06c7c;
+        }
+
+        #mapRouteExtras .via-roads {
+            padding-top: 10px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.32);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .map-extras-bottom {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        /* Fuel Cost Calculator Card */
+        .fuel-calculator {
+            margin: 0;
+            padding: 14px;
+            border-radius: 14px;
+            background: rgba(19, 185, 149, 0.08);
+            border: 1px solid rgba(19, 185, 149, 0.25);
+        }
+
+        .fuel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .fuel-title {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #13b995;
+        }
+
+        .fuel-rate-note {
+            font-size: 10px;
+            opacity: 0.75;
+        }
+
+        .vehicle-toggle {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .vehicle-btn {
+            padding: 8px 6px;
+            border-radius: 9px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: transparent;
+            color: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .vehicle-btn.active {
+            background: rgba(117, 101, 245, 0.18);
+            border-color: #7565f5;
+            color: #7565f5;
+        }
+
+        /* Custom Mileage Input Row */
+        .mileage-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(148, 163, 184, 0.1);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+        }
+
+        .mileage-label {
+            font-size: 11px;
+            font-weight: 700;
+            opacity: 0.88;
+            white-space: nowrap;
+        }
+
+        .mileage-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mileage-input {
+            width: 74px;
+            padding: 5px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(19, 185, 149, 0.4);
+            background: rgba(255, 255, 255, 0.85);
+            color: #101b32;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        body.dark-mode .mileage-input {
+            background: rgba(15, 23, 42, 0.75);
+            color: #f8fafc;
+        }
+
+        .mileage-input:focus {
+            border-color: #13b995;
+            box-shadow: 0 0 0 2px rgba(19, 185, 149, 0.22);
+        }
+
+        .mileage-reset-btn {
+            padding: 5px 9px;
+            border-radius: 8px;
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            background: transparent;
+            color: inherit;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            opacity: 0.72;
+            transition: all 0.2s ease;
+        }
+
+        .mileage-reset-btn:hover,
+        .mileage-reset-btn.is-custom {
+            border-color: #7565f5;
+            color: #7565f5;
+            background: rgba(117, 101, 245, 0.12);
+            opacity: 1;
+        }
+
+        .fuel-output {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .fuel-cost-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #13b995;
+        }
+
+        .fuel-litres-value {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .fuel-litres-value.mileage-error {
+            color: #ef4444;
+            opacity: 1;
+            font-weight: 700;
+        }
+
+        #mapRouteExtras .map-explore-btn {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-align: center;
+        }
+
+        /* Route Calculating Overlay */
+        .route-loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 15, 30, 0.72);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 0.25s ease;
+        }
+
+        .route-loading-overlay.hidden {
+            display: none;
+            opacity: 0;
+        }
+
+        .route-loading-card {
+            background: #101b32;
+            border: 1px solid rgba(19, 185, 149, 0.35);
+            border-radius: 20px;
+            padding: 32px 40px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 30px rgba(19, 185, 149, 0.15);
+            max-width: 340px;
+            width: 90%;
+        }
+
+        .route-spinner-wrap {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 18px;
+        }
+
+        .route-spinner {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 4px solid rgba(19, 185, 149, 0.18);
+            border-top-color: #13b995;
+            border-right-color: #7565f5;
+            animation: routeSpin 0.9s linear infinite;
+        }
+
+        .route-spinner-icon {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #13b995;
+            animation: routePulse 1.2s ease-in-out infinite;
+        }
+
+        .route-loading-card h3 {
+            margin: 0 0 6px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .route-loading-card p {
+            margin: 0;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        @keyframes routeSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes routePulse {
+            0%, 100% {
+                transform: scale(0.92);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .map-extras-bottom {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-login-link,
+            .help-nav-btn {
+                padding: 9px 11px;
+                font-size: 11px;
+            }
+
+            .city-pill {
+                display: none;
+            }
+
+            .mileage-row {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ==========================================
+         1. HERO & NAVBAR SECTION
+    ========================================== -->
+
+    <section class="main-container">
+
+        <div class="hero">
+            <!-- NAVBAR -->
+            <nav class="navbar">
+
+                <a href="/" class="brand">
+                    <div class="brand-icon">➤</div>
+                    <span>
+                        RouteWise<span class="brand-light">Kolkata</span>
+                    </span>
+                </a>
+
+                <div class="nav-right">
+
+                    <form id="mapSearchForm" class="map-search-form">
+                        <input
+                            type="text"
+                            id="mapSearchInput"
+                            placeholder="Search a place in Kolkata..."
+                            autocomplete="off"
+                            required
+                        >
+
+                        <button type="submit" id="mapSearchBtn">
+                            <span id="mapSearchBtnText">Search</span>
+                        </button>
+                    </form>
+
+                    <a href="{{ url_for('customer_auth') }}" class="help-nav-link">
+                        Vehicle related issues
+                    </a>
+
+                    <a href="{{ url_for('admin_login') }}" class="admin-login-link">
+                        🛡️ Admin Login
+                    </a>
+                    <a href="{{ url_for('technician_login') }}" class="admin-login-link">
+    🛠️ Technician
+</a>
+
+
+                    <span class="city-pill">Kolkata Edition</span>
+
+                </div>
+
+            </nav>
+
+            <p id="mapSearchStatus" class="map-search-status hidden"></p>
+
+            <span class="hero-tag">
+                ✦ SMART ROUTE PLANNING
+            </span>
+
+            <h1>
+                <span>Journey with comfort ✨</span>
+            </h1>
+
+            <p>
+                Discover fastest routes over the City Of Joy . 
+                Plan intelligently, reach safely.
+            </p>
+
+        </div>
+
+
+        <!-- ==========================================
+             2. MAIN PLANNER LAYOUT
+        ========================================== -->
+
+        <div class="planner-layout">
+
+
+            <!-- ==========================================
+                 3. LEFT SIDEBAR
+            ========================================== -->
+
+            <section class="sidebar">
+
+                <div class="section-heading">
+
+                    <div>
+                        <div class="eyebrow">PLAN YOUR TRIP</div>
+                        <h2>Where to next?</h2>
+                    </div>
+
+                    <div class="heading-icon">↗</div>
+
+                </div>
+
+
+                <!-- ROUTE FORM -->
+
+                <form id="routeForm">
+
+                    <!-- SOURCE LOCATION -->
+
+                    <div class="location-field">
+
+                        <label for="source">
+                            YOUR STARTING POINT
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span class="location-dot green"></span>
+
+                            <input
+                                type="text"
+                                id="source"
+                                name="source"
+                                list="kolkataLocations"
+                                placeholder="Enter starting location"
+                                autocomplete="off"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                id="gpsBtn"
+                                class="gps-btn"
+                                title="Use my current location"
+                            >
+                                📍
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CONNECTOR + SWAP BUTTON -->
+
+                    <div class="connector-row">
+                        <div class="connector"></div>
+                        <button
+                            type="button"
+                            id="swapBtn"
+                            class="swap-btn"
+                            title="Swap starting point and destination"
+                        >
+                            ⇅
+                        </button>
+                    </div>
+
+
+                    <!-- DESTINATION LOCATION -->
+
+                    <div class="location-field">
+
+                        <label for="destination">
+                            YOUR DESTINATION
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span class="location-dot red"></span>
+
+                            <input
+                                type="text"
+                                id="destination"
+                                name="destination"
+                                list="kolkataLocations"
+                                placeholder="Enter destination"
+                                autocomplete="off"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- LOCATION SUGGESTIONS -->
+
+                    <datalist id="kolkataLocations">
+
+                        <option value="Shyambazar">
+                        <option value="Bagbazar">
+                        <option value="Park Street">
+                        <option value="Park Circus">
+                        <option value="Victoria Memorial">
+                        <option value="Howrah Station">
+                        <option value="Sealdah Station">
+                        <option value="Esplanade">
+                        <option value="College Street">
+                        <option value="New Market">
+                        <option value="Salt Lake">
+                        <option value="Ballygunge">
+                        <option value="Gariahat">
+                        <option value="Jadavpur">
+                        <option value="Dum Dum">
+                        <option value="Dakshineswar">
+                        <option value="Tollygunge">
+                        <option value="Alipore">
+                        <option value="Kalighat">
+                        <option value="Rabindra Sadan">
+                        <option value="Maidan">
+                        <option value="Bidhannagar">
+                        <option value="Ultadanga">
+                        <option value="Baranagar">
+                        <option value="Bhowanipore">
+
+                    </datalist>
+
+
+                    <!-- POPULAR LOCATIONS -->
+
+                    <div class="quick-label">
+                        POPULAR LOCATIONS
+                    </div>
+
+                    <div class="quick-locations">
+
+                        <button
+                            type="button"
+                            class="quick-btn"
+                            data-location="Victoria Memorial"
+                        >
+                            Victoria Memorial
+                        </button>
+
+                        <button
+                            type="button"
+                            class="quick-btn"
+                            data-location="Howrah Station"
+                        >
+                            Howrah Station
+                        </button>
+
+                        <button
+                            type="button"
+                            class="quick-btn"
+                            data-location="Park Street"
+                        >
+                            Park Street
+                        </button>
+
+                    </div>
+
+
+                    <!-- ROUTE MODE TOGGLE (FASTEST VS SHORTEST) -->
+
+                    <div class="route-mode-wrap">
+                        <div class="quick-label">
+                            ROUTE PREFERENCE (A*)
+                        </div>
+
+                        <div class="route-mode-toggle">
+                            <button
+                                type="button"
+                                class="mode-btn active"
+                                data-mode="fastest"
+                            >
+                                ⚡ Fastest
+                            </button>
+
+                            <button
+                                type="button"
+                                class="mode-btn"
+                                data-mode="shortest"
+                            >
+                                📏 Shortest
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <!-- FIND ROUTE BUTTON -->
+
+                    <button
+                        type="submit"
+                        id="findRouteBtn"
+                        class="find-btn"
+                    >
+
+                        <span id="buttonText">Find My Route</span>
+
+                        <span>➜</span>
+
+                    </button>
+
+                </form>
+
+
+                <!-- STATUS MESSAGE -->
+
+                <div id="status" class="status hidden"></div>
+
+
+                <!-- ROUTE RESULT (SUMMARY & STATS) -->
+
+                <div id="routeResult" class="route-result hidden">
+
+                    <div class="result-heading">
+
+                        <div class="result-icon">✓</div>
+
+                        <div>
+                            <h3 id="resultTitle">Route calculated!</h3>
+                            <p>Your journey is ready.</p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ROUTE STATISTICS -->
+
+                    <div class="stats-grid">
+
+                        <div class="stat-card">
+
+                            <span class="stat-icon">↗</span>
+
+                            <span class="stat-label">DISTANCE</span>
+
+                            <strong id="distanceValue">0 km</strong>
+
+                        </div>
+
+
+                        <div class="stat-card">
+
+                            <span class="stat-icon">◷</span>
+
+                            <span class="stat-label">EST. TRAVEL TIME</span>
+
+                            <strong id="estimatedTimeValue">0 min</strong>
+
+                        </div>
+
+
+                        <div class="stat-card">
+
+                            <span class="stat-icon">↕</span>
+
+                            <span class="stat-label">ROAD NODES</span>
+
+                            <strong id="nodesValue">0</strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SIDEBAR FOOTER -->
+
+                <div class="sidebar-footer">
+
+                    Powered by <span>OpenStreetMap</span>
+
+                </div>
+
+            </section>
+
+
+            <!-- RIGHT MAP PANEL -->
+
+            <section class="map-panel">
+
+                <div class="map-header">
+
+                    <div>
+                        <div class="eyebrow">LIVE MAP VIEW</div>
+                        <h2>Explore Kolkata</h2>
+                    </div>
+
+                    <div class="map-status">
+
+                        <span></span>
+
+                        MAP ACTIVE
+
+                    </div>
+
+                </div>
+
+
+                <!-- LEAFLET MAP -->
+
+                <div id="map"></div>
+
+
+                <!-- BOTTOM-OF-MAP ROUTE DETAILS, FUEL CALCULATOR & EXPLORE BUTTON -->
+
+                <div id="mapRouteExtras" class="map-route-extras hidden">
+
+                    <div class="route-details">
+
+                        <div class="route-endpoints">
+                            <p>
+                                <span class="green-dot"></span>
+                                <strong>From:</strong>
+                                <span id="resultSource"></span>
+                            </p>
+
+                            <p>
+                                <span class="red-dot"></span>
+                                <strong>To:</strong>
+                                <span id="resultDestination"></span>
+                            </p>
+                        </div>
+
+                        <p id="viaRoadsRow" class="via-roads hidden">
+                            <strong>Via:</strong>
+                            <span id="resultViaRoads"></span>
+                        </p>
+
+                    </div>
+
+                    <div class="map-extras-bottom">
+
+                        <!-- ESTIMATED FUEL COST CALCULATOR -->
+
+                        <div class="fuel-calculator">
+                            <div class="fuel-header">
+                                <span class="fuel-title">⛽ EST. FUEL COST</span>
+                                <span class="fuel-rate-note">Kolkata Petrol: ₹113.51/L</span>
+                            </div>
+
+                            <div class="vehicle-toggle">
+                                <button type="button" class="vehicle-btn active" data-vehicle="bike">
+                                    🏍️ Bike
+                                </button>
+                                <button type="button" class="vehicle-btn" data-vehicle="scooter">
+                                    🛵 Scooter
+                                </button>
+                                <button type="button" class="vehicle-btn" data-vehicle="car">
+                                    🚗 Car
+                                </button>
+                            </div>
+
+                            <!-- CUSTOM MILEAGE INPUT -->
+                            <div class="mileage-row">
+                                <label for="customMileageInput" class="mileage-label">
+                                    Mileage (km/L)
+                                </label>
+                                <div class="mileage-input-group">
+                                    <input
+                                        type="number"
+                                        id="customMileageInput"
+                                        class="mileage-input"
+                                        min="1"
+                                        max="200"
+                                        step="0.5"
+                                        value="45"
+                                        inputmode="decimal"
+                                        aria-label="Custom vehicle mileage in km per litre"
+                                    >
+                                    <button
+                                        type="button"
+                                        id="resetMileageBtn"
+                                        class="mileage-reset-btn"
+                                        title="Reset to default vehicle mileage"
+                                    >
+                                        ↺ Reset
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="fuel-output">
+                                <span id="fuelCostValue" class="fuel-cost-value">₹0.00</span>
+                                <span id="fuelLitresValue" class="fuel-litres-value">0.00 L (~45 km/L)</span>
+                            </div>
+                        </div>
+
+                        <!-- EXPLORE NEARBY PLACES BUTTON -->
+
+                        <button
+                            type="button"
+                            id="exploreNearbyBtn"
+                            class="find-btn map-explore-btn"
+                        >
+                            <span>Looking for places to chill 😇? <br> Lets Go</span>
+                            <span>→</span>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="map-footer">
+
+                    <span>© Route visualization</span>
+
+                    <span>OpenStreetMap</span>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- FEATURES SECTION -->
+
+        <div class="feature-row">
+
+            <div class="feature">
+
+                <div class="feature-icon purple">⌖</div>
+
+                <div>
+                    <h3>Smart Route Finding</h3>
+
+                    <p>
+                        Find efficient routes using the A* algorithm.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="feature">
+
+                <div class="feature-icon orange">◈</div>
+
+                <div>
+                    <h3>Real Road Network</h3>
+
+                    <p>
+                        Explore Kolkata through OpenStreetMap data.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="feature">
+
+                <div class="feature-icon teal">↗</div>
+
+                <div>
+                    <h3>Interactive Map</h3>
+
+                    <p>
+                        Visualize your route on a live map.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <span>© 2026 RouteWise Kolkata</span>
+        <span>Make your journey great with us</span>
+        <span>Built for smarter journeys in Kolkata.</span>
+        <span>Contact : gamingsoumyo617@gmail.com<br>Phone : 9333673340</span>
+
+        <span>Thankyou for visiting us</span>
+
+    </footer>
+
+
+    <!-- ROUTE CALCULATING OVERLAY -->
+
+    <div id="routeLoadingOverlay" class="route-loading-overlay hidden">
+        <div class="route-loading-card">
+            <div class="route-spinner-wrap">
+                <div class="route-spinner"></div>
+                <div class="route-spinner-icon">➤</div>
+            </div>
+            <h3 id="routeLoadingTitle">Calculating fastest route...</h3>
+            <p>Running A* algorithm on Kolkata road network</p>
+        </div>
+    </div>
+
+
+    <!-- LEAFLET JAVASCRIPT -->
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+
+    <!-- CUSTOM JAVASCRIPT -->
+
+    <script
+        src="{{ url_for('static', filename='js/script.js') }}">
+    </script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+
+</html>

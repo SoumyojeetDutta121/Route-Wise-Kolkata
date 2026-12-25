@@ -1,0 +1,1257 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --navy: #101b32;
+    --muted: #77849b;
+    --teal: #13b995;
+    --purple: #7565f5;
+    --background: #f4f6fb;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--background);
+    color: var(--navy);
+}
+
+button, input {
+    font: inherit;
+}
+
+/* ==========================================
+   NAVBAR
+========================================== */
+
+.navbar {
+    height: 76px;
+    padding: 0 7%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e9edf4;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.brand-icon {
+    background: linear-gradient(135deg, #13b995, #47d6b4);
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: white;
+}
+
+.brand-light {
+    color: var(--teal);
+    margin-left: 4px;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.city-pill {
+    padding: 9px 14px;
+    background: #e8fbf5;
+    color: #098c6d;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.nav-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+}
+
+/* ==========================================
+   MAIN CONTAINER
+========================================== */
+
+.main-container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 55px 5% 35px;
+}
+
+.hero {
+    margin-bottom: 35px;
+}
+
+.hero-tag {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    background: #eeeaff;
+    color: #7565d9;
+    padding: 9px 15px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(42px, 5vw, 62px);
+    line-height: 1.08;
+    margin-top: 19px;
+    letter-spacing: -2px;
+}
+
+.hero h1 span {
+    background: linear-gradient(90deg, #13b995, #7565f5);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   PLANNER LAYOUT
+========================================== */
+
+.planner-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 22px;
+    align-items: stretch;
+}
+
+.sidebar,
+.map-panel {
+    background: white;
+    border: 1px solid #e8ebf3;
+    border-radius: 23px;
+    box-shadow: 0 12px 40px rgba(35, 48, 82, 0.055);
+}
+
+.sidebar {
+    padding: 27px;
+    display: flex;
+    flex-direction: column;
+}
+
+.section-heading,
+.map-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.eyebrow {
+    color: #929db0;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.section-heading h2,
+.map-header h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 23px;
+    margin-top: 6px;
+}
+
+.heading-icon {
+    background: #e9fbf5;
+    color: #13b995;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+/* ==========================================
+   FORM
+========================================== */
+
+#routeForm {
+    margin-top: 32px;
+}
+
+.location-field label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #8994a8;
+    font-weight: 800;
+}
+
+.input-wrap {
+    margin-top: 10px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 1px solid #e6eaf1;
+    background: #fafbfe;
+    padding: 0 15px;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.input-wrap:focus-within {
+    border-color: var(--teal);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(19, 185, 149, 0.10);
+}
+
+.input-wrap input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.input-wrap input::placeholder {
+    color: #b0b9c8;
+    font-weight: 400;
+}
+
+.location-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.green { background: #16bd88; }
+.red { background: #f06c7c; }
+
+.connector {
+    height: 25px;
+    border-left: 2px dashed #cbd5e1;
+    margin-left: 20px;
+}
+
+/* ==========================================
+   QUICK LOCATIONS
+========================================== */
+
+.quick-label {
+    margin-top: 25px;
+    margin-bottom: 12px;
+    color: #8994a8;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.quick-locations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.quick-btn {
+    border: 1px solid #e7eaf2;
+    background: white;
+    border-radius: 20px;
+    padding: 8px 11px;
+    font-size: 11px;
+    color: #66748b;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.quick-btn:hover {
+    background: #e9fbf5;
+    color: #098c6d;
+    border-color: #a7e9d7;
+}
+
+/* ==========================================
+   FIND ROUTE BUTTON
+========================================== */
+
+.find-btn {
+    margin-top: 25px;
+    width: 100%;
+    height: 54px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(105deg, #13b995, #0c9c9b);
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(19, 185, 149, 0.23);
+    transition: 0.2s;
+}
+
+.find-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(19, 185, 149, 0.30);
+}
+
+.find-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+/* ==========================================
+   STATUS
+========================================== */
+
+.status {
+    margin-top: 17px;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    background: #fff4e5;
+    color: #a65b12;
+}
+
+.status.error {
+    background: #fff0f1;
+    color: #c43e52;
+}
+
+.status.success {
+    background: #e9fbf5;
+    color: #098c6d;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================
+   ROUTE RESULT
+========================================== */
+
+.route-result {
+    margin-top: 22px;
+    padding: 17px;
+    background: #f3fbf8;
+    border: 1px solid #d6f2e8;
+    border-radius: 15px;
+}
+
+.result-heading {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.result-icon {
+    background: #16bd88;
+    color: white;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+.result-heading h3 {
+    font-size: 14px;
+}
+
+.result-heading p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 17px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e5eee9;
+    border-radius: 11px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.stat-icon {
+    color: var(--teal);
+    font-size: 17px;
+}
+
+.stat-label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #8994a8;
+    font-weight: 800;
+}
+
+.stat-card strong {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+}
+
+.route-details {
+    border-top: 1px solid #dceee7;
+    margin-top: 15px;
+    padding-top: 12px;
+}
+
+.route-details p {
+    font-size: 11px;
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.green-dot,
+.red-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.green-dot { background: #16bd88; }
+.red-dot { background: #f06c7c; }
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 25px;
+    font-size: 10px;
+    color: #929db0;
+}
+
+.sidebar-footer span {
+    color: var(--teal);
+}
+
+/* ==========================================
+   MAP
+========================================== */
+
+.map-panel {
+    padding: 22px;
+    min-width: 0;
+}
+
+.map-header {
+    margin-bottom: 17px;
+}
+
+.map-status {
+    background: #e9fbf5;
+    color: #098c6d;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    border-radius: 20px;
+    padding: 9px 12px;
+}
+
+.map-status span {
+    display: inline-block;
+    background: #13b995;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+#map {
+    height: 540px;
+    width: 100%;
+    border-radius: 15px;
+    background: #e9eff1;
+    z-index: 1;
+}
+
+/* Explore page map */
+
+#exploreMap {
+    width: 100%;
+    height: 600px;
+    border-radius: 15px;
+    background: #e9eff1;
+    z-index: 1;
+}
+
+.map-footer {
+    display: flex;
+    justify-content: space-between;
+    color: #929db0;
+    font-size: 10px;
+    margin-top: 13px;
+}
+
+/* ==========================================
+   FEATURES
+========================================== */
+
+.feature-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.feature {
+    background: white;
+    border: 1px solid #e8ebf3;
+    border-radius: 15px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.purple { background: #eeeaff; color: #7565f5; }
+.orange { background: #fff1e3; color: #ef994b; }
+.teal { background: #e5faf4; color: #13b995; }
+
+.feature h3 {
+    font-size: 12px;
+}
+
+.feature p {
+    font-size: 10px;
+    color: #929db0;
+    margin-top: 5px;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.footer {
+    padding: 22px 7%;
+    border-top: 1px solid #e7eaf1;
+    display: flex;
+    justify-content: space-between;
+    color: #929db0;
+    font-size: 11px;
+}
+
+/* ==========================================
+   NEARBY PLACES SECTION
+========================================== */
+
+.nearby-section {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #e8edf2;
+}
+
+.nearby-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.nearby-heading h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+    margin-top: 5px;
+}
+
+.place-count {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 9px;
+    display: grid;
+    place-items: center;
+    background: #e8fbf5;
+    color: #098c6d;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* ==========================================
+   PLACE LEGEND
+========================================== */
+
+.place-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 14px 0;
+    color: #77849b;
+    font-size: 10px;
+}
+
+.place-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 9px;
+    height: 9px;
+    display: inline-block;
+    border-radius: 50%;
+}
+
+.restaurant-dot {
+    background: #f08b38;
+}
+
+.cafe-dot {
+    background: #13b995;
+}
+
+/* ==========================================
+   SCROLLABLE PLACE LIST
+========================================== */
+
+.restaurant-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 430px;
+    overflow-y: auto;
+    padding: 5px;
+    padding-right: 7px;
+}
+
+.restaurant-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.restaurant-list::-webkit-scrollbar-thumb {
+    background: #d5dce7;
+    border-radius: 10px;
+}
+
+/* ==========================================
+   PREMIUM PLACE CARDS
+========================================== */
+
+.place-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 18px;
+
+    border: 1px solid #dcefe9;
+    border-left: 4px solid #13b995;
+    border-radius: 16px;
+
+    background: linear-gradient(
+        135deg,
+        #ffffff,
+        #effaf6
+    );
+
+    box-shadow: 0 5px 18px rgba(16, 27, 50, 0.05);
+
+    text-align: left;
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+}
+
+.place-card:hover {
+    transform: translateY(-3px);
+    border-color: #13b995;
+
+    box-shadow: 0 10px 25px rgba(19, 185, 149, 0.13);
+}
+
+/* Place name */
+
+.place-card h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.35;
+    color: #172b4d;
+}
+
+/* Category */
+
+.place-card p:nth-of-type(1) {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #13a889;
+}
+
+/* Distance */
+
+.place-card p:nth-of-type(2) {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #718096;
+}
+
+/* Cuisine and opening hours */
+
+.place-card p:nth-of-type(n+3) {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+/* ==========================================
+   CUSTOM PLACE MAP ICONS
+========================================== */
+
+.place-marker {
+    background: transparent;
+    border: none;
+}
+
+.food-map-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(16, 27, 50, 0.25);
+    font-size: 17px;
+}
+
+.food-map-icon.restaurant {
+    background: #f08b38;
+}
+
+.food-map-icon.cafe {
+    background: #13b995;
+}
+
+/* Cluster appearance */
+
+.marker-cluster-small,
+.marker-cluster-medium,
+.marker-cluster-large {
+    background: rgba(40, 100, 240, 0.18);
+}
+
+.marker-cluster-small div,
+.marker-cluster-medium div,
+.marker-cluster-large div {
+    background: #2864f0;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 800;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 950px) {
+
+    .planner-layout {
+        grid-template-columns: 1fr;
+    }
+
+    #map {
+        height: 480px;
+    }
+
+    #exploreMap {
+        height: 480px;
+    }
+
+    .restaurant-list {
+        max-height: 350px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 0 5%;
+        height: 65px;
+    }
+
+    .nav-label {
+        display: none;
+    }
+
+    .main-container {
+        padding: 35px 4% 25px;
+    }
+
+    .hero h1 {
+        font-size: 44px;
+    }
+
+    .sidebar {
+        padding: 21px;
+    }
+
+    .map-panel {
+        padding: 14px;
+    }
+
+    #map {
+        height: 380px;
+    }
+
+    #exploreMap {
+        height: 380px;
+    }
+
+    .feature-row {
+        grid-template-columns: 1fr;
+    }
+
+    .footer {
+        gap: 10px;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .place-card {
+        padding: 15px;
+    }
+
+    .place-card h3 {
+        font-size: 16px;
+    }
+}
+.admin-login-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid #13b995;
+    border-radius: 8px;
+    color: #13b995;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.admin-login-link:hover {
+    background: #13b995;
+    color: #101b32;
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   ROUTEWISE INDIA - GLOBAL DARK MODE
+========================================== */
+
+body {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Dark theme variables */
+
+body.dark-mode {
+    --navy: #edf3ff;
+    --muted: #a5b2c8;
+    --background: #0b1425;
+
+    background: #0b1425;
+    color: #edf3ff;
+}
+
+/* General surfaces */
+
+body.dark-mode .navbar,
+body.dark-mode .sidebar,
+body.dark-mode .map-panel,
+body.dark-mode .feature,
+body.dark-mode .stat-card,
+body.dark-mode .requests-section,
+body.dark-mode .place-card,
+body.dark-mode .card,
+body.dark-mode .auth-card,
+body.dark-mode .dashboard-card {
+    background: #15233a;
+    color: #edf3ff;
+    border-color: #293a54;
+}
+
+/* Navigation */
+
+body.dark-mode .brand {
+    color: #edf3ff;
+}
+
+body.dark-mode .navbar {
+    border-bottom-color: #293a54;
+}
+
+/* Headings and text */
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode strong {
+    color: #edf3ff;
+}
+
+body.dark-mode p,
+body.dark-mode label,
+body.dark-mode .feature p,
+body.dark-mode .place-card p,
+body.dark-mode .welcome p {
+    color: #a5b2c8;
+}
+
+/* Input fields */
+
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select {
+    background: #1d2d46;
+    color: #edf3ff;
+    border-color: #354761;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+    color: #8494ad;
+}
+
+body.dark-mode .input-wrap {
+    background: #1d2d46;
+    border-color: #354761;
+}
+
+body.dark-mode .input-wrap input {
+    background: transparent;
+    color: #edf3ff;
+}
+
+/* Buttons and small elements */
+
+body.dark-mode .quick-btn {
+    background: #1d2d46;
+    color: #c5d1e3;
+    border-color: #354761;
+}
+
+body.dark-mode .quick-btn:hover {
+    background: #164b47;
+    color: #55e2c0;
+}
+
+body.dark-mode .city-pill,
+body.dark-mode .map-status,
+body.dark-mode .heading-icon,
+body.dark-mode .place-count {
+    background: #164b47;
+    color: #55e2c0;
+}
+
+/* Route result */
+
+body.dark-mode .route-result {
+    background: #142f35;
+    border-color: #24544f;
+}
+
+body.dark-mode .stat-card {
+    background: #1d2d46;
+    border-color: #354761;
+}
+
+/* Nearby places */
+
+body.dark-mode .place-card {
+    background: linear-gradient(135deg, #15233a, #1a3040);
+    border-color: #31564f;
+}
+
+body.dark-mode .place-card h3 {
+    color: #edf3ff;
+}
+
+body.dark-mode .place-card p:nth-of-type(1) {
+    color: #55d9b5;
+}
+
+/* Tables */
+
+body.dark-mode table {
+    color: #edf3ff;
+}
+
+body.dark-mode th {
+    background: #1d2d46;
+    color: #a5b2c8;
+}
+
+body.dark-mode td {
+    border-bottom-color: #293a54;
+}
+
+body.dark-mode tbody tr:hover {
+    background: #1d2d46;
+}
+
+/* Footer */
+
+body.dark-mode .footer {
+    border-top-color: #293a54;
+    color: #a5b2c8;
+}
+
+/* Status messages */
+
+body.dark-mode .status {
+    background: #49351d;
+    color: #ffd18a;
+}
+
+body.dark-mode .status.error {
+    background: #48252e;
+    color: #ffabb7;
+}
+
+body.dark-mode .status.success {
+    background: #164b47;
+    color: #65e4c2;
+}
+
+/* ==========================================
+   DARK MODE TOGGLE BUTTON
+========================================== */
+/* ==========================================
+   DARK MODE TOGGLE BUTTON
+========================================== */
+
+.theme-toggle {
+    position: fixed;
+    top: 14px;
+    right: 22px;
+    z-index: 9999;
+
+    width: 48px;
+    height: 48px;
+
+    border: 1px solid #dce3ee;
+    border-radius: 50%;
+
+    background: #ffffff;
+    color: #101b32;
+
+    font-size: 22px;
+    cursor: pointer;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+
+    transition: all 0.25s ease;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.08);
+}
+
+body.dark-mode .theme-toggle {
+    background: #1d2d46;
+    color: #ffd166;
+    border-color: #354761;
+}
+
+@media (max-width: 600px) {
+    .theme-toggle {
+        top: 10px;
+        right: 12px;
+        width: 42px;
+        height: 42px;
+    }
+}
+/* ==========================================
+   NAVBAR LOCATION SEARCH
+========================================== */
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.map-search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px;
+    background: #ffffff;
+    border: 1px solid #dce3ee;
+    border-radius: 12px;
+}
+
+.map-search-form input {
+    width: 230px;
+    padding: 10px 12px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #101b32;
+    font: inherit;
+}
+
+.map-search-form button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #13b995;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.map-search-form button:hover {
+    background: #0da17f;
+}
+
+.map-search-form button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.map-search-status {
+    margin: 10px 24px;
+    text-align: right;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.map-search-status.success {
+    color: #0da17f;
+}
+
+.map-search-status.error {
+    color: #e05260;
+}
+
+body.dark-mode .map-search-form {
+    background: #1d2d46;
+    border-color: #354761;
+}
+
+body.dark-mode .map-search-form input {
+    color: #edf3ff;
+}
+
+body.dark-mode .map-search-form input::placeholder {
+    color: #a5b2c8;
+}
+
+@media (max-width: 760px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .nav-right {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .map-search-form {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .map-search-form input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .map-search-status {
+        text-align: left;
+    }
+}
+.help-nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    color: #ffffff;
+    background: linear-gradient(135deg, #13b995, #0e9f83);
+
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+
+    padding: 11px 19px;
+    border-radius: 12px;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+
+    box-shadow: 0 4px 14px rgba(19, 185, 149, 0.22);
+
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.help-nav-link:hover {
+    color: #ffffff;
+    background: linear-gradient(135deg, #0e9f83, #087e70);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(19, 185, 149, 0.35);
+}
+
+body.dark-mode .help-nav-link {
+    color: #ffffff;
+}

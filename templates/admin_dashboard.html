@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | RouteWise Kolkata</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2313b995'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='55' fill='white'>➤</text></svg>">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f3f5fb;
+            color: #17243b;
+        }
+
+        body.dark-mode {
+            background: #0b1324;
+            color: #e2e8f0;
+        }
+
+        /* ==========================================
+           HEADER
+        ========================================== */
+
+        header {
+            background: #101b32;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        header h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        header span {
+            color: #13b995;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-home-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            background: transparent;
+            border: 1px solid #13b995;
+            color: #13b995;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.3s ease;
+        }
+
+        .back-home-btn:hover {
+            background: #13b995;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .logout {
+            color: white;
+            text-decoration: none;
+            background: #13b995;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .logout:hover {
+            background: #0da582;
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================
+           MAIN CONTAINER
+        ========================================== */
+
+        main {
+            max-width: 1280px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .welcome p {
+            color: #788397;
+            margin-top: 8px;
+            font-size: 15px;
+        }
+
+        /* ==========================================
+           STATISTICS
+        ========================================== */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(20, 35, 60, 0.04);
+            transition: 0.25s ease;
+        }
+
+        body.dark-mode .stat-card,
+        body.dark-mode .requests-section {
+            background: #101b32;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(20, 35, 60, 0.08);
+        }
+
+        .stat-card p {
+            color: #788397;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            margin-top: 8px;
+            color: #13a88b;
+        }
+
+        /* ==========================================
+           REQUEST TABLE
+        ========================================== */
+
+        .requests-section {
+            background: white;
+            padding: 26px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(20, 35, 60, 0.04);
+        }
+
+        .requests-section h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            margin-bottom: 22px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1060px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        body.dark-mode th,
+        body.dark-mode td {
+            border-bottom-color: rgba(148, 163, 184, 0.14);
+        }
+
+        th {
+            color: #788397;
+            font-size: 12px;
+            text-transform: uppercase;
+            background: #f8f9fc;
+            font-weight: 700;
+        }
+
+        body.dark-mode th {
+            background: #0d1629;
+            color: #94a3b8;
+        }
+
+        tbody tr:hover {
+            background: #fafcff;
+        }
+
+        body.dark-mode tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* ==========================================
+           STATUS BADGES & TECHNICIAN CELL
+        ========================================== */
+
+        .status {
+            display: inline-block;
+            background: #fff4d9;
+            color: #a16c00;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status.accepted {
+            background: #e5faf3;
+            color: #087e65;
+        }
+
+        .status.assigned {
+            background: #ece9ff;
+            color: #5b48e0;
+        }
+
+        .status.resolved {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status.rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .tech-cell-name {
+            font-weight: 700;
+        }
+
+        .tech-cell-sub {
+            display: block;
+            font-size: 11.5px;
+            color: #788397;
+            margin-top: 2px;
+        }
+
+        .unassigned {
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 13px;
+        }
+
+        .view-btn {
+            display: inline-block;
+            padding: 9px 15px;
+            background: #13b995;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .view-btn:hover {
+            background: #0da582;
+            transform: translateY(-1px);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #788397;
+        }
+
+        @media(max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 650px) {
+            header {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            header h2 {
+                font-size: 19px;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .back-home-btn,
+            .logout {
+                padding: 9px 13px;
+                font-size: 12px;
+            }
+
+            main {
+                margin-top: 25px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome h1 {
+                font-size: 24px;
+            }
+
+            .requests-section {
+                padding: 17px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h2>RouteWise<span> India</span> | Admin</h2>
+
+        <div class="header-actions">
+            <a href="/" class="back-home-btn">← Back to Home</a>
+            <a href="{{ url_for('admin_logout') }}" class="logout">Logout</a>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="welcome">
+            <h1>Welcome, {{ admin_username }}!</h1>
+            <p>Manage roadside assistance requests and dispatch technicians using Kolkata A* routing.</p>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total Requests</p>
+                <h2>{{ requests|length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending Review</p>
+                <h2>{{ requests|selectattr('status', 'equalto', 'Pending')|list|length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Dispatched / Active</p>
+                <h2>{{ requests|selectattr('status', 'in', ['Accepted', 'Technician Assigned'])|list|length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Resolved</p>
+                <h2>{{ requests|selectattr('status', 'in', ['Resolved', 'Completed'])|list|length }}</h2>
+            </div>
+
+        </section>
+
+        <section class="requests-section">
+
+            <h2>Customer Assistance Requests</h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>Vehicle</th>
+                            <th>Problem</th>
+                            <th>Assigned Technician</th>
+                            <th>Status</th>
+                            <th>Submitted At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for request in requests %}
+
+                        <tr>
+                            <td>#{{ request['id'] }}</td>
+                            <td>{{ request['full_name'] }}</td>
+                            <td>{{ request['phone'] }}</td>
+                            <td>{{ request['vehicle_type'] }}</td>
+                            <td>{{ request['problem_category'] }}</td>
+
+                            <td>
+                                {% if request['technician_name'] %}
+                                    <span class="tech-cell-name">{{ request['technician_name'] }}</span>
+                                    <span class="tech-cell-sub">
+                                        {{ request['technician_base_area'] }}
+                                        {% if request['dispatch_eta_minutes'] is not none %}
+                                            · ~{{ request['dispatch_eta_minutes'] }} min
+                                        {% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="unassigned">Unassigned</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="status
+                                    {% if request['status'] == 'Accepted' %}accepted
+                                    {% elif request['status'] == 'Technician Assigned' %}assigned
+                                    {% elif request['status'] in ('Resolved', 'Completed') %}resolved
+                                    {% elif request['status'] == 'Rejected' %}rejected
+                                    {% endif %}">
+                                    {{ request['status'] }}
+                                </span>
+                            </td>
+
+                            <td>{{ request['created_at'] | ist_datetime }}</td>
+
+                            <td>
+                                <a
+                                    href="{{ url_for('admin_request_details', request_id=request['id']) }}"
+                                    class="view-btn"
+                                >
+                                    Dispatch / Details →
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="9" class="empty">
+                                No assistance requests found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+
+</html>

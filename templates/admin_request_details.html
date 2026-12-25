@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Request Details | RouteWise Kolkata</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2313b995'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='55' fill='white'>➤</text></svg>">
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f3f5fb;
+            color: #17243b;
+        }
+
+        body.dark-mode {
+            background: #0b1324;
+            color: #e2e8f0;
+        }
+
+        header {
+            background: #101b32;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        header span {
+            color: #13b995;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+            background: #13b995;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1020px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 30px;
+        }
+
+        .page-heading p {
+            color: #788397;
+            margin-top: 8px;
+        }
+
+        .flash-banner {
+            background: #e6fff6;
+            color: #07866d;
+            border: 1px solid rgba(19, 185, 149, 0.35);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        body.dark-mode .flash-banner {
+            background: rgba(19, 185, 149, 0.14);
+            color: #5eead4;
+        }
+
+        .details-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(20, 35, 60, 0.04);
+        }
+
+        body.dark-mode .details-card {
+            background: #101b32;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+        }
+
+        .details-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            margin-bottom: 22px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #edf0f5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        body.dark-mode .details-card h2 {
+            border-bottom-color: rgba(148, 163, 184, 0.15);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .detail label {
+            display: block;
+            color: #8993a5;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .detail p {
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            background: #fff4d9;
+            color: #a16c00;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .status.accepted {
+            background: #e5faf3;
+            color: #087e65;
+        }
+
+        .status.assigned {
+            background: #ece9ff;
+            color: #5b48e0;
+        }
+
+        .status.resolved {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status.rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .description {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        /* ==========================================
+           A* DISPATCH SECTION
+        ========================================== */
+
+        .astar-pill {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(19, 185, 149, 0.14);
+            color: #0f766e;
+            border: 1px solid rgba(19, 185, 149, 0.35);
+        }
+
+        body.dark-mode .astar-pill {
+            color: #5eead4;
+        }
+
+        .assigned-banner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(19, 185, 149, 0.14), rgba(117, 101, 245, 0.12));
+            border: 1px solid rgba(19, 185, 149, 0.38);
+            margin-bottom: 20px;
+        }
+
+        .assigned-banner h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .assigned-meta {
+            font-size: 13px;
+            color: #475569;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+        }
+
+        body.dark-mode .assigned-meta {
+            color: #cbd5e1;
+        }
+
+        .dispatch-map-wrap {
+            margin-bottom: 20px;
+        }
+
+        #dispatchMap {
+            width: 100%;
+            height: 340px;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            z-index: 1;
+        }
+
+        .map-route-summary {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: rgba(117, 101, 245, 0.08);
+            border: 1px solid rgba(117, 101, 245, 0.25);
+            font-size: 13px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px 18px;
+        }
+
+        .dispatch-notice {
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #92400e;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        body.dark-mode .dispatch-notice {
+            color: #fcd34d;
+        }
+
+        .tech-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .tech-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            border: 1px solid #e6ebf2;
+            background: #f9fbfe;
+            transition: all 0.2s ease;
+        }
+
+        body.dark-mode .tech-row {
+            background: #0d1629;
+            border-color: rgba(148, 163, 184, 0.16);
+        }
+
+        .tech-row.active-preview {
+            border-color: #13b995;
+            box-shadow: 0 0 0 2px rgba(19, 185, 149, 0.18);
+        }
+
+        .tech-row.assigned-row {
+            border-color: #7565f5;
+            background: rgba(117, 101, 245, 0.08);
+        }
+
+        .tech-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .tech-rank {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #101b32;
+            color: #13b995;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        body.dark-mode .tech-rank {
+            background: rgba(19, 185, 149, 0.16);
+        }
+
+        .tech-name-line {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 5px;
+        }
+
+        .tech-name-line strong {
+            font-size: 15px;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .badge-match {
+            background: rgba(19, 185, 149, 0.16);
+            color: #0f766e;
+        }
+
+        body.dark-mode .badge-match {
+            color: #5eead4;
+        }
+
+        .badge-fastest {
+            background: rgba(117, 101, 245, 0.16);
+            color: #5b48e0;
+        }
+
+        body.dark-mode .badge-fastest {
+            color: #c4b5fd;
+        }
+
+        .badge-avail {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-busy {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .tech-sub {
+            font-size: 12.5px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        body.dark-mode .tech-sub {
+            color: #94a3b8;
+        }
+
+        .tech-metrics {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .metric-box {
+            text-align: right;
+            min-width: 82px;
+        }
+
+        .metric-box strong {
+            display: block;
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            color: #13b995;
+        }
+
+        .metric-box span {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .tech-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-preview {
+            padding: 9px 13px;
+            border-radius: 9px;
+            border: 1px solid rgba(117, 101, 245, 0.45);
+            background: transparent;
+            color: #7565f5;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-preview:hover {
+            background: #7565f5;
+            color: white;
+        }
+
+        .btn-assign {
+            padding: 9px 15px;
+            border-radius: 9px;
+            border: none;
+            background: #13b995;
+            color: white;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-assign:hover {
+            background: #0ea382;
+        }
+
+        .btn-assign:disabled,
+        .btn-assign:disabled:hover {
+            background: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-accept {
+            background: #13b995;
+        }
+
+        .btn-resolve {
+            background: #7565f5;
+        }
+
+        .btn-reject {
+            background: #dc3545;
+        }
+
+        /* Custom Leaflet Markers */
+        .rw-pin {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+            border: 3px solid #ffffff;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .rw-pin-breakdown {
+            background: #ef4444;
+        }
+
+        .rw-pin-tech {
+            background: #13b995;
+        }
+
+        .rw-pin-tech-muted {
+            background: #64748b;
+            width: 22px;
+            height: 22px;
+            font-size: 11px;
+        }
+
+        @media(max-width: 650px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .details-card {
+                padding: 20px;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            header {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .metric-box {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>RouteWise<span> India</span> | Admin</h2>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="back">
+        ← Back to Dashboard
+    </a>
+</header>
+
+<main>
+
+    <section class="page-heading">
+        <h1>Assistance Request #{{ request['id'] }}</h1>
+        <p>Customer breakdown details and A*-powered technician dispatch.</p>
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash-banner">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- A*-POWERED TECHNICIAN DISPATCH -->
+
+    <section class="details-card">
+        <h2>
+            <span>🛠️ A*-Powered Technician Dispatch</span>
+            <span class="astar-pill">Kolkata Road Network A*</span>
+        </h2>
+
+        {% if request['technician_name'] %}
+            <div class="assigned-banner">
+                <div>
+                    <h3>Assigned: {{ request['technician_name'] }} ({{ request['technician_specialty'] }})</h3>
+                    <div class="assigned-meta">
+                        <span>📍 Base: {{ request['technician_base_area'] }}</span>
+                        <span>📞 {{ request['technician_phone'] }}</span>
+                        {% if request['dispatch_distance_km'] is not none %}
+                            <span>🛣️ Road Distance: <strong>{{ request['dispatch_distance_km'] }} km</strong></span>
+                        {% endif %}
+                        {% if request['dispatch_eta_minutes'] is not none %}
+                            <span>⏱️ Est. Arrival: <strong>{{ request['dispatch_eta_minutes'] }} min</strong></span>
+                        {% endif %}
+                    </div>
+                </div>
+                <span class="status {% if request['status'] == 'Resolved' %}resolved{% else %}assigned{% endif %}">
+                    {{ request['status'] }}
+                </span>
+            </div>
+        {% endif %}
+
+        {% if breakdown_location %}
+            <div class="dispatch-map-wrap">
+                <div id="dispatchMap"></div>
+                <div id="mapRouteSummary" class="map-route-summary">
+                    <span>Click <strong>Preview Route</strong> on any technician to visualize their A* road path.</span>
+                </div>
+            </div>
+        {% else %}
+            <div class="dispatch-notice">
+                ⚠️ No Kolkata GPS coordinates or geocodable landmark were provided for this request. A* road distance cannot be plotted on the map, but you can still assign a technician manually below.
+            </div>
+        {% endif %}
+
+        {% if ranked_technicians %}
+            <div class="tech-list">
+                {% for tech in ranked_technicians %}
+                    <div
+                        class="tech-row {% if request['assigned_technician_id'] == tech['id'] %}assigned-row{% endif %}"
+                        data-tech-id="{{ tech['id'] }}"
+                    >
+                        <div class="tech-info">
+                            <div class="tech-rank">#{{ loop.index }}</div>
+                            <div>
+                                <div class="tech-name-line">
+                                    <strong>{{ tech['name'] }}</strong>
+                                    <span class="badge {% if tech['is_available'] %}badge-avail{% else %}badge-busy{% endif %}">
+                                        {% if request['assigned_technician_id'] == tech['id'] %}
+                                            Assigned Here
+                                        {% elif tech['is_available'] %}
+                                            Available
+                                        {% else %}
+                                            On Job
+                                        {% endif %}
+                                    </span>
+                                    {% if loop.index == 1 and tech['eta_minutes'] is not none and tech['is_available'] %}
+                                        <span class="badge badge-fastest">⚡ Fastest ETA</span>
+                                    {% endif %}
+                                    {% if tech['match_type'] == 'exact' %}
+                                        <span class="badge badge-match">🔧 Specialty Match</span>
+                                    {% endif %}
+                                </div>
+                                <div class="tech-sub">
+                                    {{ tech['specialty'] }} Specialist · Base: <strong>{{ tech['base_area'] }}</strong> · 📞 {{ tech['phone'] }}
+                                    {% if tech['via_roads'] %}
+                                        <br>Via: {{ tech['via_roads'] | join(' → ') }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tech-metrics">
+                            {% if tech['eta_minutes'] is not none %}
+                                <div class="metric-box">
+                                    <strong>{{ tech['eta_minutes'] }} min</strong>
+                                    <span>{{ tech['distance_km'] }} km road</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="tech-actions">
+                                {% if breakdown_location and tech['route'] %}
+                                    <button
+                                        type="button"
+                                        class="btn-preview"
+                                        data-preview-tech-id="{{ tech['id'] }}"
+                                    >
+                                        🗺️ Preview Route
+                                    </button>
+                                {% endif %}
+
+                                {% if request['status'] not in ('Resolved', 'Rejected') and request['assigned_technician_id'] != tech['id'] %}
+                                    {% if tech['is_available'] %}
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('assign_technician', request_id=request['id']) }}"
+                                            data-confirm="Assign {{ tech['name'] }} ({{ tech['base_area'] }}) to Request #{{ request['id'] }}?"
+                                        >
+                                            <input type="hidden" name="technician_id" value="{{ tech['id'] }}">
+                                            <button type="submit" class="btn-assign">
+                                                Assign &amp; Dispatch
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <button
+                                            type="button"
+                                            class="btn-assign"
+                                            disabled
+                                            title="This technician is currently assigned to another active request"
+                                        >
+                                            Busy (On Job)
+                                        </button>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="dispatch-notice">
+                No technicians found in the database yet. Run <code>python technicians_setup.py</code> once to load your 10 technicians.
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- CUSTOMER INFORMATION -->
+
+    <section class="details-card">
+        <h2>Customer Information</h2>
+        <div class="details-grid">
+            <div class="detail">
+                <label>Full Name</label>
+                <p>{{ request['full_name'] }}</p>
+            </div>
+            <div class="detail">
+                <label>Phone Number</label>
+                <p>{{ request['phone'] }}</p>
+            </div>
+            <div class="detail full-width">
+                <label>Email Address</label>
+                <p>{{ request['email'] }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- VEHICLE INFORMATION -->
+
+    <section class="details-card">
+        <h2>Vehicle Information</h2>
+        <div class="details-grid">
+            <div class="detail">
+                <label>Vehicle Type</label>
+                <p>{{ request['vehicle_type'] }}</p>
+            </div>
+            <div class="detail">
+                <label>Vehicle Model</label>
+                <p>{{ request['vehicle_model'] }}</p>
+            </div>
+            <div class="detail full-width">
+                <label>Registration Number</label>
+                <p>{{ request['registration_number'] }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM INFORMATION -->
+
+    <section class="details-card">
+        <h2>Problem Information</h2>
+        <div class="details-grid">
+            <div class="detail">
+                <label>Problem Category</label>
+                <p>{{ request['problem_category'] }}</p>
+            </div>
+            <div class="detail">
+                <label>Request Status</label>
+                <p>
+                    <span class="status
+                        {% if request['status'] == 'Accepted' %}accepted
+                        {% elif request['status'] == 'Technician Assigned' %}assigned
+                        {% elif request['status'] == 'Resolved' %}resolved
+                        {% elif request['status'] == 'Rejected' %}rejected
+                        {% endif %}">
+                        {{ request['status'] }}
+                    </span>
+                </p>
+            </div>
+            <div class="detail full-width">
+                <label>Problem Description</label>
+                <p class="description">{{ request['problem_description'] }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOCATION INFORMATION -->
+
+    <section class="details-card">
+        <h2>Customer Location</h2>
+        <div class="details-grid">
+            <div class="detail full-width">
+                <label>Manually Entered Location</label>
+                <p>{{ request['manual_location'] or 'Not provided' }}</p>
+            </div>
+            <div class="detail">
+                <label>Latitude</label>
+                <p>{{ request['latitude'] if request['latitude'] is not none else 'Not provided' }}</p>
+            </div>
+            <div class="detail">
+                <label>Longitude</label>
+                <p>{{ request['longitude'] if request['longitude'] is not none else 'Not provided' }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- REQUEST INFORMATION -->
+
+    <section class="details-card">
+        <h2>Request Information</h2>
+        <div class="details-grid">
+            <div class="detail">
+                <label>Request ID</label>
+                <p>#{{ request['id'] }}</p>
+            </div>
+            <div class="detail">
+                <label>Submitted At</label>
+                <p>{{ request['created_at'] | ist_datetime }}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADMIN REQUEST ACTIONS -->
+
+    <section class="details-card">
+        <h2>Manage Assistance Request</h2>
+
+        {% if request['status'] == 'Pending' %}
+            <p style="color:#788397; margin-bottom:20px;">
+                Accept the request first, or directly assign a technician above to dispatch immediately.
+            </p>
+            <div class="action-row">
+                <form
+                    method="POST"
+                    action="{{ url_for('update_request_status', request_id=request['id']) }}"
+                    data-confirm="Accept Request #{{ request['id'] }}?"
+                >
+                    <input type="hidden" name="status" value="Accepted">
+                    <button type="submit" class="btn-action btn-accept">✓ Accept Request</button>
+                </form>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('update_request_status', request_id=request['id']) }}"
+                    data-confirm="Reject Request #{{ request['id'] }}?"
+                >
+                    <input type="hidden" name="status" value="Rejected">
+                    <button type="submit" class="btn-action btn-reject">✕ Reject Request</button>
+                </form>
+            </div>
+
+        {% elif request['status'] == 'Accepted' %}
+            <p style="color:#788397; margin-bottom:20px;">
+                Request is accepted. Select the best technician from the A* ranking above to dispatch, or reject if cancelled.
+            </p>
+            <div class="action-row">
+                <form
+                    method="POST"
+                    action="{{ url_for('update_request_status', request_id=request['id']) }}"
+                    data-confirm="Mark Request #{{ request['id'] }} as Resolved?"
+                >
+                    <input type="hidden" name="status" value="Resolved">
+                    <button type="submit" class="btn-action btn-resolve">✅ Mark as Resolved</button>
+                </form>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('update_request_status', request_id=request['id']) }}"
+                    data-confirm="Reject Request #{{ request['id'] }}?"
+                >
+                    <input type="hidden" name="status" value="Rejected">
+                    <button type="submit" class="btn-action btn-reject">✕ Reject Request</button>
+                </form>
+            </div>
+
+        {% elif request['status'] == 'Technician Assigned' %}
+            <p style="color:#788397; margin-bottom:20px;">
+                Once the technician finishes repairing the vehicle, mark this request as Resolved to close it and free the technician.
+            </p>
+            <div class="action-row">
+                <form
+                    method="POST"
+                    action="{{ url_for('update_request_status', request_id=request['id']) }}"
+                    data-confirm="Mark Request #{{ request['id'] }} as Resolved and free the assigned technician?"
+                >
+                    <input type="hidden" name="status" value="Resolved">
+                    <button type="submit" class="btn-action btn-resolve">✅ Mark as Resolved</button>
+                </form>
+            </div>
+
+        {% else %}
+            <div class="flash-banner" style="margin-bottom:0;">
+                This request has been finalized with status: {{ request['status'] }}.
+            </div>
+        {% endif %}
+    </section>
+
+</main>
+
+<!-- Server-side dispatch payload (plain text so VS Code HTML/JS validator stays clean) -->
+<script id="dispatchData" type="text/plain">
+{{ {
+    "breakdownLocation": breakdown_location,
+    "rankedTechnicians": ranked_technicians,
+    "assignedTechId": request['assigned_technician_id']
+} | tojson }}
+</script>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const dispatchDataEl = document.getElementById("dispatchData");
+    const dispatchData = dispatchDataEl ? JSON.parse(dispatchDataEl.textContent) : {};
+    const breakdownLocation = dispatchData.breakdownLocation || null;
+    const rankedTechnicians = Array.isArray(dispatchData.rankedTechnicians) ? dispatchData.rankedTechnicians : [];
+    const assignedTechId = dispatchData.assignedTechId ?? null;
+
+    let dispatchMap = null;
+    let activeRouteLayer = null;
+    let activeTechMarker = null;
+
+    function buildPopup(titleText, subtitleText) {
+        const box = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = titleText;
+        box.appendChild(title);
+        if (subtitleText) {
+            const sub = document.createElement("div");
+            sub.textContent = subtitleText;
+            box.appendChild(sub);
+        }
+        return box;
+    }
+
+    function previewTechnicianRoute(techId) {
+        if (!dispatchMap || !breakdownLocation) return;
+
+        const tech = rankedTechnicians.find(t => t.id === techId);
+        if (!tech || !Array.isArray(tech.route) || tech.route.length === 0) return;
+
+        if (activeRouteLayer) {
+            dispatchMap.removeLayer(activeRouteLayer);
+        }
+        if (activeTechMarker) {
+            dispatchMap.removeLayer(activeTechMarker);
+        }
+
+        const coords = tech.route.map(p => [p.lat, p.lon]);
+
+        activeRouteLayer = L.polyline(coords, {
+            color: "#13b995",
+            weight: 6,
+            opacity: 0.9,
+            lineCap: "round",
+            lineJoin: "round"
+        }).addTo(dispatchMap);
+
+        const techIcon = L.divIcon({
+            className: "",
+            html: '<div class="rw-pin rw-pin-tech">🛠️</div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+
+        activeTechMarker = L.marker([tech.latitude, tech.longitude], { icon: techIcon })
+            .addTo(dispatchMap)
+            .bindPopup(buildPopup(tech.name, `${tech.specialty} · ${tech.base_area}`))
+            .openPopup();
+
+        dispatchMap.fitBounds(activeRouteLayer.getBounds(), { padding: [45, 45] });
+
+        // Highlight active row
+        document.querySelectorAll(".tech-row").forEach(row => {
+            row.classList.toggle("active-preview", Number(row.dataset.techId) === techId);
+        });
+
+        // Update route summary bar safely
+        const summary = document.getElementById("mapRouteSummary");
+        if (summary) {
+            summary.replaceChildren();
+
+            const left = document.createElement("span");
+            const strong = document.createElement("strong");
+            strong.textContent = `${tech.name} (${tech.base_area})`;
+            left.append("Showing A* route from ", strong, " → Breakdown Spot");
+
+            const right = document.createElement("span");
+            const metrics = document.createElement("strong");
+            metrics.textContent = `${tech.distance_km} km · ~${tech.eta_minutes} min`;
+            right.appendChild(metrics);
+
+            summary.append(left, right);
+        }
+    }
+
+    // Bind Preview Route buttons
+    document.querySelectorAll("[data-preview-tech-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            previewTechnicianRoute(Number(btn.dataset.previewTechId));
+        });
+    });
+
+    // Bind confirmation dialogs on forms
+    document.querySelectorAll("form[data-confirm]").forEach(form => {
+        form.addEventListener("submit", (event) => {
+            if (!window.confirm(form.dataset.confirm)) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    if (breakdownLocation && document.getElementById("dispatchMap")) {
+        dispatchMap = L.map("dispatchMap").setView(
+            [breakdownLocation.lat, breakdownLocation.lon],
+            13
+        );
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(dispatchMap);
+
+        // Breakdown pin
+        const breakdownIcon = L.divIcon({
+            className: "",
+            html: '<div class="rw-pin rw-pin-breakdown">🚨</div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+
+        L.marker([breakdownLocation.lat, breakdownLocation.lon], { icon: breakdownIcon })
+            .addTo(dispatchMap)
+            .bindPopup(buildPopup("Breakdown Location", breakdownLocation.source));
+
+        // Subtle base markers for all technicians
+        rankedTechnicians.forEach(tech => {
+            const mutedIcon = L.divIcon({
+                className: "",
+                html: '<div class="rw-pin rw-pin-tech-muted">•</div>',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+            });
+
+            L.marker([tech.latitude, tech.longitude], { icon: mutedIcon })
+                .addTo(dispatchMap)
+                .bindPopup(buildPopup(tech.name, `${tech.base_area} (${tech.eta_minutes ?? '-'} min)`))
+                .on("click", () => previewTechnicianRoute(tech.id));
+        });
+
+        // Auto-preview assigned technician, or #1 fastest technician
+        const defaultTech =
+            rankedTechnicians.find(t => t.id === assignedTechId && t.route.length > 0) ||
+            rankedTechnicians.find(t => t.route.length > 0);
+
+        if (defaultTech) {
+            previewTechnicianRoute(defaultTech.id);
+        }
+    }
+</script>
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

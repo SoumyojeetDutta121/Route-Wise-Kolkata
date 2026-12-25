@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technician Dashboard | RouteWise Kolkata</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2313b995'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='55' fill='white'>➤</text></svg>">
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f3f5fb;
+            color: #17243b;
+            min-height: 100vh;
+        }
+
+        body.dark-mode {
+            background: #0b1324;
+            color: #e2e8f0;
+        }
+
+        header {
+            background: #101b32;
+            color: #ffffff;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        header h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+        }
+
+        header h2 span {
+            color: #13b995;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-chip {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .status-chip.available {
+            background: rgba(19, 185, 149, 0.2);
+            color: #5eead4;
+        }
+
+        .status-chip.busy {
+            background: rgba(245, 158, 11, 0.22);
+            color: #fcd34d;
+        }
+
+        .logout-btn {
+            color: #ffffff;
+            text-decoration: none;
+            background: #dc3545;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 34px auto;
+            padding: 0 20px 50px;
+        }
+
+        .profile-bar {
+            margin-bottom: 22px;
+        }
+
+        .profile-bar h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .profile-meta {
+            font-size: 13.5px;
+            color: #64748b;
+        }
+
+        body.dark-mode .profile-meta {
+            color: #94a3b8;
+        }
+
+        .flash-banner {
+            background: #e6fff6;
+            color: #07866d;
+            border: 1px solid rgba(19, 185, 149, 0.35);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        body.dark-mode .flash-banner {
+            background: rgba(19, 185, 149, 0.14);
+            color: #5eead4;
+        }
+
+        /* Live Polling Notification Alert */
+        .live-alert {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 16px 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(117, 101, 245, 0.16), rgba(19, 185, 149, 0.16));
+            border: 2px solid #7565f5;
+            margin-bottom: 22px;
+            animation: pulseBorder 1.8s infinite;
+        }
+
+        .live-alert.hidden {
+            display: none;
+        }
+
+        .live-alert-btn {
+            border: none;
+            background: #7565f5;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        @keyframes pulseBorder {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(117, 101, 245, 0.35); }
+            50% { box-shadow: 0 0 0 8px rgba(117, 101, 245, 0); }
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(20, 35, 60, 0.05);
+        }
+
+        body.dark-mode .card {
+            background: #101b32;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        body.dark-mode .card-header {
+            border-bottom-color: rgba(148, 163, 184, 0.15);
+        }
+
+        .card-header h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+        }
+
+        .eta-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(19, 185, 149, 0.15);
+            color: #0f766e;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        body.dark-mode .eta-pill {
+            color: #5eead4;
+        }
+
+        #techRouteMap {
+            width: 100%;
+            height: 320px;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            margin-bottom: 18px;
+        }
+
+        .via-bar {
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: rgba(117, 101, 245, 0.08);
+            border: 1px solid rgba(117, 101, 245, 0.24);
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .detail label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #8993a5;
+            margin-bottom: 5px;
+        }
+
+        .detail p {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .detail.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .phone-link {
+            color: #13b995;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .resolve-btn {
+            width: 100%;
+            border: none;
+            padding: 15px 22px;
+            border-radius: 12px;
+            background: linear-gradient(105deg, #13b995, #0c9c9b);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .resolve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(19, 185, 149, 0.28);
+        }
+
+        .idle-box {
+            text-align: center;
+            padding: 28px 16px;
+        }
+
+        .idle-box h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .idle-box p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        body.dark-mode .idle-box p {
+            color: #94a3b8;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .history-table th,
+        .history-table td {
+            text-align: left;
+            padding: 11px 10px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        body.dark-mode .history-table th,
+        body.dark-mode .history-table td {
+            border-bottom-color: rgba(148, 163, 184, 0.14);
+        }
+
+        .history-table th {
+            font-size: 11.5px;
+            text-transform: uppercase;
+            color: #8993a5;
+        }
+
+        .badge-resolved {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .rw-pin {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #ffffff;
+            border: 3px solid #ffffff;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .rw-pin-breakdown { background: #ef4444; }
+        .rw-pin-tech { background: #13b995; }
+
+        @media (max-width: 650px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h2>RouteWise<span> India</span> | Technician Panel</h2>
+
+        <div class="header-right">
+            <span class="status-chip {% if technician['is_available'] %}available{% else %}busy{% endif %}">
+                {% if technician['is_available'] %}● Available{% else %}● On Active Job{% endif %}
+            </span>
+            <a href="{{ url_for('technician_logout') }}" class="logout-btn">Logout</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="profile-bar">
+            <h1>Welcome, {{ technician['name'] }} 🛠️</h1>
+            <p class="profile-meta">
+                {{ technician['specialty'] }} Specialist · Base: <strong>{{ technician['base_area'] }}</strong> · {{ technician['email'] }}
+            </p>
+        </section>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-banner">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- LIVE DISPATCH NOTIFICATION BANNER -->
+        <div id="liveNotificationBanner" class="live-alert hidden" role="alert">
+            <div id="liveNotificationText"></div>
+            <button type="button" class="live-alert-btn" id="reloadDashboardBtn">
+                View Assignment →
+            </button>
+        </div>
+
+        <!-- ACTIVE ASSIGNMENT -->
+        <section class="card">
+            {% if active_job %}
+                <div class="card-header">
+                    <h2>🚨 Active Dispatch — Request #{{ active_job['id'] }}</h2>
+                    {% if active_job['dispatch_distance_km'] is not none %}
+                        <span class="eta-pill">
+                            🛣️ {{ active_job['dispatch_distance_km'] }} km · ⏱️ ~{{ active_job['dispatch_eta_minutes'] }} min
+                        </span>
+                    {% endif %}
+                </div>
+
+                {% if breakdown_location and active_route %}
+                    <div id="techRouteMap"></div>
+                    {% if active_route['via_roads'] %}
+                        <div class="via-bar">
+                            <strong>A* Recommended Route:</strong>
+                            {{ active_route['via_roads'] | join(' → ') }}
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+                <div class="details-grid">
+                    <div class="detail">
+                        <label>Customer Name</label>
+                        <p>{{ active_job['full_name'] }}</p>
+                    </div>
+                    <div class="detail">
+                        <label>Customer Phone</label>
+                        <p>
+                            <a class="phone-link" href="tel:{{ active_job['phone'] }}">
+                                📞 {{ active_job['phone'] }}
+                            </a>
+                        </p>
+                    </div>
+                    <div class="detail">
+                        <label>Vehicle</label>
+                        <p>{{ active_job['vehicle_type'] }} — {{ active_job['vehicle_model'] }}</p>
+                    </div>
+                    <div class="detail">
+                        <label>Registration Number</label>
+                        <p>{{ active_job['registration_number'] }}</p>
+                    </div>
+                    <div class="detail">
+                        <label>Problem Category</label>
+                        <p>{{ active_job['problem_category'] }}</p>
+                    </div>
+                    <div class="detail">
+                        <label>Breakdown Location</label>
+                        <p>{{ active_job['manual_location'] or 'Customer GPS Location' }}</p>
+                    </div>
+                    <div class="detail full-width">
+                        <label>Problem Description</label>
+                        <p>{{ active_job['problem_description'] }}</p>
+                    </div>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('technician_resolve_job', request_id=active_job['id']) }}"
+                    data-confirm="Confirm that Request #{{ active_job['id'] }} is repaired and mark it as Resolved?"
+                >
+                    <button type="submit" class="resolve-btn">
+                        ✅ Mark Work Completed &amp; Resolve Request
+                    </button>
+                </form>
+            {% else %}
+                <div class="idle-box">
+                    <h3>✅ You are Available for Dispatch</h3>
+                    <p>
+                        No active breakdown is assigned to you right now.<br>
+                        Keep this tab open — the panel automatically checks for new assignments every 10 seconds.
+                    </p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- RECENT COMPLETED JOBS -->
+        <section class="card">
+            <div class="card-header">
+                <h2>📋 Recent Completed Jobs</h2>
+            </div>
+
+            {% if completed_jobs %}
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Problem</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in completed_jobs %}
+                            <tr>
+                                <td>#{{ job['id'] }}</td>
+                                <td>{{ job['full_name'] }}</td>
+                                <td>{{ job['vehicle_model'] }}</td>
+                                <td>{{ job['problem_category'] }}</td>
+                                <td>{{ job['manual_location'] or 'GPS' }}</td>
+                                <td><span class="badge-resolved">{{ job['status'] }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="profile-meta">No completed jobs recorded yet.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- Plain-text JSON payload for map & polling -->
+    <script id="techJobData" type="text/plain">
+{{ {
+    "currentJobId": active_job['id'] if active_job else None,
+    "technician": {
+        "name": technician['name'],
+        "baseArea": technician['base_area'],
+        "lat": technician['latitude'],
+        "lon": technician['longitude']
+    },
+    "breakdown": breakdown_location,
+    "route": active_route['route'] if active_route else []
+} | tojson }}
+    </script>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        const payloadEl = document.getElementById("techJobData");
+        const jobData = payloadEl ? JSON.parse(payloadEl.textContent) : {};
+        const currentJobId = jobData.currentJobId ?? null;
+        let notifiedJobId = null;
+
+        // Confirm dialogs on forms
+        document.querySelectorAll("form[data-confirm]").forEach(form => {
+            form.addEventListener("submit", (event) => {
+                if (!window.confirm(form.dataset.confirm)) {
+                    event.preventDefault();
+                }
+            });
+        });
+
+        // Subtle notification chime via Web Audio API
+        function playDispatchChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.4);
+            } catch (e) {
+                // Ignore autoplay restrictions
+            }
+        }
+
+        const reloadBtn = document.getElementById("reloadDashboardBtn");
+        if (reloadBtn) {
+            reloadBtn.addEventListener("click", () => window.location.reload());
+        }
+
+        // Render A* route map if an active job is present
+        if (
+            jobData.breakdown &&
+            Array.isArray(jobData.route) &&
+            jobData.route.length > 0 &&
+            document.getElementById("techRouteMap")
+        ) {
+            const techMap = L.map("techRouteMap").setView(
+                [jobData.breakdown.lat, jobData.breakdown.lon],
+                13
+            );
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: "&copy; OpenStreetMap contributors",
+                maxZoom: 19
+            }).addTo(techMap);
+
+            const coords = jobData.route.map(p => [p.lat, p.lon]);
+            const routeLine = L.polyline(coords, {
+                color: "#13b995",
+                weight: 6,
+                opacity: 0.9,
+                lineCap: "round",
+                lineJoin: "round"
+            }).addTo(techMap);
+
+            const techIcon = L.divIcon({
+                className: "",
+                html: '<div class="rw-pin rw-pin-tech">🛠️</div>',
+                iconSize: [30, 30],
+                iconAnchor: [15, 15]
+            });
+
+            const breakdownIcon = L.divIcon({
+                className: "",
+                html: '<div class="rw-pin rw-pin-breakdown">🚨</div>',
+                iconSize: [30, 30],
+                iconAnchor: [15, 15]
+            });
+
+            L.marker([jobData.technician.lat, jobData.technician.lon], { icon: techIcon })
+                .addTo(techMap)
+                .bindPopup(`<strong>Your Base:</strong> ${jobData.technician.baseArea}`);
+
+            L.marker([jobData.breakdown.lat, jobData.breakdown.lon], { icon: breakdownIcon })
+                .addTo(techMap)
+                .bindPopup(`<strong>Breakdown Spot:</strong> ${jobData.breakdown.source}`)
+                .openPopup();
+
+            techMap.fitBounds(routeLine.getBounds(), { padding: [45, 45] });
+        }
+
+        // Poll every 10 seconds for new dispatch assignments
+        async function pollForAssignment() {
+            try {
+                const res = await fetch("/api/technician/active-job");
+                if (!res.ok) return;
+                const data = await res.json();
+
+                const banner = document.getElementById("liveNotificationBanner");
+                const textEl = document.getElementById("liveNotificationText");
+                if (!banner || !textEl) return;
+
+                if (data.has_active_job && data.job && data.job.id !== currentJobId) {
+                    if (notifiedJobId !== data.job.id) {
+                        notifiedJobId = data.job.id;
+                        playDispatchChime();
+                    }
+                    document.title = `🔔 New Job #${data.job.id} Assigned! | RouteWise`;
+                    textEl.replaceChildren();
+                    const title = document.createElement("strong");
+                    title.textContent = `🔔 New Dispatch Assigned: Request #${data.job.id} (${data.job.problem_category})`;
+                    const meta = document.createElement("div");
+                    meta.style.fontSize = "13px";
+                    meta.style.marginTop = "4px";
+                    meta.textContent =
+                        `${data.job.full_name} · ${data.job.vehicle_model} · ${data.job.manual_location || "Kolkata GPS"}`;
+                    textEl.append(title, meta);
+                    banner.classList.remove("hidden");
+                } else if (!data.has_active_job && currentJobId !== null) {
+                    textEl.textContent =
+                        "ℹ️ Your assigned job status was updated by Admin. Click to refresh.";
+                    banner.classList.remove("hidden");
+                }
+            } catch (err) {
+                console.error("Polling error:", err);
+            }
+        }
+
+        setInterval(pollForAssignment, 10000);
+    </script>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+
+</html>

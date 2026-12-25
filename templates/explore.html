@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Explore Your Comfort | RouteWise Kolkata</title>
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2313b995'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='55' fill='white'>➤</text></svg>">
+
+    <meta
+        name="description"
+        content="Discover restaurants, cafes and hotels near your selected Kolkata route with RouteWise India."
+    >
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <!-- Main Stylesheet -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <!-- Explore Upgrades: Radius Slider, Distinct Pins, Legend & Popups -->
+    <style>
+        /* Adjustable Radius Slider */
+        .radius-control {
+            margin: 16px 0 18px;
+            padding: 13px 14px;
+            border-radius: 14px;
+            background: rgba(19, 185, 149, 0.08);
+            border: 1px solid rgba(19, 185, 149, 0.25);
+        }
+
+        .radius-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .radius-header label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #0f766e;
+            text-transform: uppercase;
+        }
+
+        body.dark-mode .radius-header label {
+            color: #13b995;
+        }
+
+        .radius-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(19, 185, 149, 0.18);
+            color: #0f766e;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        body.dark-mode .radius-badge {
+            color: #5eead4;
+        }
+
+        .radius-slider {
+            width: 100%;
+            accent-color: #13b995;
+            cursor: pointer;
+            margin: 2px 0;
+        }
+
+        .radius-ticks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 600;
+            opacity: 0.72;
+            margin-top: 4px;
+        }
+
+        /* Map Pin Legend */
+        .marker-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 18px;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 11px;
+            background: rgba(148, 163, 184, 0.1);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-swatch {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+        }
+
+        .legend-swatch.restaurant {
+            background: #ea580c;
+        }
+
+        .legend-swatch.cafe {
+            background: #7c4a2d;
+        }
+
+        .legend-swatch.hotel {
+            background: #0d9488;
+        }
+
+        /* Distinct Custom Leaflet Pins */
+        .custom-place-marker {
+            background: transparent;
+            border: none;
+        }
+
+        .place-pin {
+            box-sizing: border-box;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            border: 3px solid var(--pin-color, #13b995);
+            background: var(--pin-bg, #ffffff);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+            position: relative;
+            transition: transform 0.16s ease;
+        }
+
+        .place-pin::after {
+            content: "";
+            position: absolute;
+            bottom: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid var(--pin-color, #13b995);
+        }
+
+        .custom-place-marker:hover .place-pin {
+            transform: scale(1.12);
+        }
+
+        .place-pin.restaurant {
+            --pin-color: #ea580c;
+            --pin-bg: #fff7ed;
+        }
+
+        .place-pin.cafe {
+            --pin-color: #7c4a2d;
+            --pin-bg: #fdf6f0;
+        }
+
+        .place-pin.hotel {
+            --pin-color: #0d9488;
+            --pin-bg: #f0fdfa;
+        }
+
+        /* Rich Popup Styling */
+        .rw-popup {
+            min-width: 210px;
+            max-width: 260px;
+            font-family: inherit;
+            line-height: 1.45;
+        }
+
+        .rw-popup-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .rw-cat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+
+        .rw-cat-badge.restaurant {
+            background: #ea580c;
+        }
+
+        .rw-cat-badge.cafe {
+            background: #7c4a2d;
+        }
+
+        .rw-cat-badge.hotel {
+            background: #0d9488;
+        }
+
+        .rw-dist-badge {
+            font-size: 11px;
+            font-weight: 700;
+            opacity: 0.8;
+            white-space: nowrap;
+        }
+
+        .rw-popup-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin: 0 0 8px;
+        }
+
+        .rw-popup-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 12px;
+        }
+
+        .rw-meta-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            word-break: break-word;
+        }
+
+        .rw-meta-icon {
+            flex-shrink: 0;
+            width: 16px;
+            text-align: center;
+        }
+
+        .rw-popup-link {
+            color: #0f766e;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .rw-popup-link:hover {
+            text-decoration: underline;
+        }
+
+        body.dark-mode .leaflet-popup-content-wrapper,
+        body.dark-mode .leaflet-popup-tip {
+            background: #101b32;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .rw-popup-link {
+            color: #2dd4bf;
+        }
+
+        /* Sidebar Place Cards */
+        .place-card {
+            border-left: 4px solid #13b995;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .place-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .place-card.category-restaurant {
+            border-left-color: #ea580c;
+        }
+
+        .place-card.category-cafe {
+            border-left-color: #7c4a2d;
+        }
+
+        .place-card.category-hotel {
+            border-left-color: #0d9488;
+        }
+
+        .place-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .place-card-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 6px;
+            font-size: 12px;
+        }
+
+        .place-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .place-action-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            color: #0f766e;
+            background: rgba(19, 185, 149, 0.12);
+            border: 1px solid rgba(19, 185, 149, 0.28);
+            transition: background 0.15s ease;
+        }
+
+        .place-action-link:hover {
+            background: rgba(19, 185, 149, 0.24);
+        }
+
+        body.dark-mode .place-action-link {
+            color: #5eead4;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- =====================================
+         1. NAVBAR
+    ====================================== -->
+
+    <nav class="navbar">
+
+        <a href="/" class="brand">
+
+            <div class="brand-icon">➤</div>
+
+            <span>
+                RouteWise<span class="brand-light">India</span>
+            </span>
+
+        </a>
+
+        <div class="nav-right">
+
+            <a href="/" class="city-pill">
+                ← Back to Route Planner
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =====================================
+         2. MAIN CONTENT
+    ====================================== -->
+
+    <main class="main-container">
+
+        <!-- PAGE HEADING -->
+
+        <section class="hero">
+
+            <span class="hero-tag">
+                ✦ EXPLORE YOUR JOURNEY
+            </span>
+
+            <h1>
+                Discover the comfort <br>
+                <span>along your route.</span>
+            </h1>
+
+            <p>
+                Find restaurants, cafes and hotels near your
+                selected route.
+            </p>
+
+        </section>
+
+
+        <!-- =================================
+             3. MAIN LAYOUT
+        ================================== -->
+
+        <div class="planner-layout">
+
+
+            <!-- =================================
+                 LEFT SIDEBAR
+            ================================== -->
+
+            <section class="sidebar">
+
+                <!-- SIDEBAR HEADING -->
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <div class="eyebrow">
+                            NEARBY DISCOVERY
+                        </div>
+
+                        <h2>
+                            What are you looking for?
+                        </h2>
+
+                    </div>
+
+                    <div class="heading-icon">
+                        ⌖
+                    </div>
+
+                </div>
+
+
+                <!-- =================================
+                     ROUTE SUMMARY
+                ================================== -->
+
+                <div class="route-details">
+
+                    <p>
+
+                        <span class="green-dot"></span>
+
+                        <strong>From:</strong>
+
+                        <span id="exploreSource">
+                            Loading...
+                        </span>
+
+                    </p>
+
+                    <p>
+
+                        <span class="red-dot"></span>
+
+                        <strong>To:</strong>
+
+                        <span id="exploreDestination">
+                            Loading...
+                        </span>
+
+                    </p>
+
+                </div>
+
+
+                <!-- =================================
+                     CATEGORY SELECTION
+                ================================== -->
+
+                <div class="quick-label">
+                    SELECT PLACE TYPES
+                </div>
+
+                <div class="explore-options">
+
+
+                    <!-- RESTAURANTS -->
+
+                    <label class="explore-option">
+
+                        <input
+                            type="checkbox"
+                            name="placeCategory"
+                            value="restaurant"
+                            checked
+                        >
+
+                        <span>🍽️</span>
+
+                        <span>Restaurants</span>
+
+                    </label>
+
+
+                    <!-- CAFES -->
+
+                    <label class="explore-option">
+
+                        <input
+                            type="checkbox"
+                            name="placeCategory"
+                            value="cafe"
+                            checked
+                        >
+
+                        <span>☕</span>
+
+                        <span>Cafes</span>
+
+                    </label>
+
+
+                    <!-- HOTELS -->
+
+                    <label class="explore-option">
+
+                        <input
+                            type="checkbox"
+                            name="placeCategory"
+                            value="hotel"
+                        >
+
+                        <span>🏨</span>
+
+                        <span>Hotels</span>
+
+                    </label>
+
+
+                </div>
+
+
+                <!-- =================================
+                     ADJUSTABLE SEARCH RADIUS SLIDER
+                ================================== -->
+
+                <div class="radius-control">
+
+                    <div class="radius-header">
+                        <label for="radiusSlider">
+                            Search Radius from Route
+                        </label>
+                        <span id="radiusValue" class="radius-badge">
+                            500 m
+                        </span>
+                    </div>
+
+                    <input
+                        type="range"
+                        id="radiusSlider"
+                        class="radius-slider"
+                        min="100"
+                        max="2000"
+                        step="50"
+                        value="500"
+                    >
+
+                    <div class="radius-ticks">
+                        <span>100 m</span>
+                        <span>1 km</span>
+                        <span>2 km</span>
+                    </div>
+
+                </div>
+
+
+                <!-- =================================
+                     SEARCH BUTTON
+                ================================== -->
+
+                <button
+                    type="button"
+                    id="searchPlacesBtn"
+                    class="find-btn"
+                >
+
+                    <span>Explore Places</span>
+
+                    <span>➜</span>
+
+                </button>
+
+
+                <!-- =================================
+                     SEARCH STATUS
+                ================================== -->
+
+                <div
+                    id="exploreStatus"
+                    class="status hidden"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+
+                <!-- =================================
+                     NEARBY PLACES RESULTS
+                ================================== -->
+
+                <div
+                    id="placesResults"
+                    class="hidden"
+                >
+
+                    <div class="result-heading">
+
+                        <div class="result-icon">
+                            ✓
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Nearby places
+                            </h3>
+
+                            <p>
+
+                                <span id="placesCount">0</span>
+
+                                places found
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DYNAMIC PLACE CARDS -->
+
+                    <div
+                        id="placesList"
+                        class="restaurant-list"
+                    ></div>
+
+                </div>
+
+
+            </section>
+
+
+            <!-- =================================
+                 RIGHT MAP PANEL
+            ================================== -->
+
+            <section class="map-panel">
+
+
+                <!-- MAP HEADER -->
+
+                <div class="map-header">
+
+                    <div>
+
+                        <div class="eyebrow">
+                            EXPLORE MAP
+                        </div>
+
+                        <h2>
+                            Places near your route
+                        </h2>
+
+                    </div>
+
+
+                    <div class="map-status">
+
+                        <span></span>
+
+                        MAP ACTIVE
+
+                    </div>
+
+                </div>
+
+
+                <!-- COLOR-CODED PIN LEGEND -->
+
+                <div class="marker-legend" aria-label="Map marker legend">
+                    <span class="legend-item">
+                        <span class="legend-swatch restaurant"></span>
+                        <span>🍽️ Restaurant</span>
+                    </span>
+                    <span class="legend-item">
+                        <span class="legend-swatch cafe"></span>
+                        <span>☕ Cafe</span>
+                    </span>
+                    <span class="legend-item">
+                        <span class="legend-swatch hotel"></span>
+                        <span>🏨 Hotel</span>
+                    </span>
+                </div>
+
+
+                <!-- LEAFLET MAP -->
+
+                <div
+                    id="exploreMap"
+                    role="application"
+                    aria-label="Map showing the selected route and nearby places"
+                ></div>
+
+
+                <!-- MAP FOOTER -->
+
+                <div class="map-footer">
+
+                    <span>
+                        © RouteWise India
+                    </span>
+
+                    <span>
+                        OpenStreetMap
+                    </span>
+
+                </div>
+
+
+            </section>
+
+
+        </div>
+
+    </main>
+
+
+    <!-- =====================================
+         4. FOOTER
+    ====================================== -->
+
+    <footer class="footer">
+
+        <span>
+            © 2026 RouteWise India
+        </span>
+
+        <span>
+            Explore more, travel smarter.
+        </span>
+
+    </footer>
+
+
+    <!-- =====================================
+         5. JAVASCRIPT
+    ====================================== -->
+
+    <!-- Leaflet Library -->
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+    <!-- RouteWise Explore Logic -->
+    <script
+        src="{{ url_for('static', filename='js/explore.js') }}">
+    </script>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+
+</html>

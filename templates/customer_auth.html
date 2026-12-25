@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Account | RouteWise Kolkata</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #101b32, #192d4b, #263b63);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 460px;
+            background: white;
+            padding: 38px;
+            border-radius: 22px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #13b995;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            border-radius: 16px;
+        }
+
+        h1 {
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            color: #101b32;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8490a2;
+            font-size: 14px;
+            margin: 8px 0 25px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f1f4f8;
+            padding: 5px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            flex: 1;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: #778397;
+        }
+
+        .tab.active {
+            background: #13b995;
+            color: white;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #26344c;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce2eb;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #13b995;
+            box-shadow: 0 0 0 3px rgba(19,185,149,0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #13b995;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #0da582;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+            background: #fff0f0;
+            color: #dc2626;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #788397;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .back-link:hover {
+            color: #13b995;
+        }
+
+        @media(max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">R</div>
+
+    <h1>Welcome to RouteWise</h1>
+
+    <p class="subtitle">
+        Login or create an account to request roadside assistance.
+    </p>
+
+    <div class="tabs">
+
+        <button
+            type="button"
+            class="tab active"
+            id="loginTab"
+            onclick="showForm('login')"
+        >
+            Login
+        </button>
+
+        <button
+            type="button"
+            class="tab"
+            id="signupTab"
+            onclick="showForm('signup')"
+        >
+            Sign Up
+        </button>
+
+    </div>
+
+
+    <!-- LOGIN FORM -->
+
+    <section id="loginForm" class="form-section active">
+
+        <form method="POST" action="{{ url_for('customer_login') }}">
+
+            <label>Email Address</label>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your registered email"
+                autocomplete="email"
+                required
+            >
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" class="submit-btn">
+                Login to Account →
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- SIGNUP FORM -->
+
+    <section id="signupForm" class="form-section">
+
+        <form method="POST" action="{{ url_for('customer_signup') }}">
+
+            <label>Full Name</label>
+
+            <input
+                type="text"
+                name="full_name"
+                placeholder="Enter your full name"
+                maxlength="100"
+                autocomplete="name"
+                required
+            >
+
+            <label>Email Address</label>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required
+            >
+
+            <label>Phone Number</label>
+
+            <input
+                type="tel"
+                name="phone"
+                placeholder="Enter your phone number"
+                maxlength="20"
+                autocomplete="tel"
+                required
+            >
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Create a password (minimum 8 characters)"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <label>Confirm Password</label>
+
+            <input
+                type="password"
+                name="confirm_password"
+                placeholder="Confirm your password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <button type="submit" class="submit-btn">
+                Create Account →
+            </button>
+
+        </form>
+
+    </section>
+
+
+    {% if error %}
+        <div class="message">{{ error }}</div>
+    {% endif %}
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        ← Back to RouteWise India
+    </a>
+
+</div>
+
+
+<script>
+
+    function showForm(type) {
+
+        const loginForm = document.getElementById("loginForm");
+        const signupForm = document.getElementById("signupForm");
+
+        const loginTab = document.getElementById("loginTab");
+        const signupTab = document.getElementById("signupTab");
+
+        if (type === "signup") {
+
+            loginForm.classList.remove("active");
+            signupForm.classList.add("active");
+
+            loginTab.classList.remove("active");
+            signupTab.classList.add("active");
+
+        } else {
+
+            signupForm.classList.remove("active");
+            loginForm.classList.add("active");
+
+            signupTab.classList.remove("active");
+            loginTab.classList.add("active");
+
+        }
+    }
+
+</script>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

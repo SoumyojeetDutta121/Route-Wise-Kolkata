@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | RouteWise Kolkata</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #101b32, #192d4b, #263b63);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 42px 35px;
+            border-radius: 22px;
+            background: #ffffff;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 17px;
+            background: #13b995;
+            color: white;
+            font-size: 27px;
+            font-weight: 800;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            color: #101b32;
+            font-size: 29px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7b8495;
+            margin: 9px 0 30px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin: 17px 0 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #26344c;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce2eb;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        input:focus {
+            border-color: #13b995;
+            box-shadow: 0 0 0 3px rgba(19,185,149,0.12);
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #13b995;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #0da582;
+        }
+
+        .error {
+            margin-top: 16px;
+            padding: 11px;
+            border-radius: 8px;
+            background: #fff0f0;
+            color: #dc2626;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #9aa2af;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+
+        <div class="logo">R</div>
+
+        <h1>Admin Login</h1>
+
+        <p class="subtitle">
+            RouteWise India · Management Portal
+        </p>
+
+        <form method="POST" action="{{ url_for('admin_login') }}">
+
+            <label for="username">Username</label>
+
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter admin username"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter admin password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">
+                Login to Dashboard →
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <div class="footer">
+            © 2026 RouteWise Kolkata. Admin Access Only.
+        </div>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roadside Assistance | RouteWise Kolakata</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2313b995'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='55' fill='white'>➤</text></svg>">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #f4f6fb, #eaf8f5);
+            color: #101b32;
+            min-height: 100vh;
+        }
+
+        body.dark-mode {
+            background: #0b1324;
+            color: #e2e8f0;
+        }
+
+        .assistance-wrapper {
+            max-width: 900px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .top-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            color: #07866d;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        body.dark-mode .back-link { color: #2dd4bf; }
+
+        .assistance-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .assistance-header .tag {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #d9f8ef;
+            color: #07866d;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        body.dark-mode .assistance-header .tag {
+            background: rgba(19, 185, 149, 0.16);
+            color: #5eead4;
+        }
+
+        .assistance-header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 38px;
+            margin: 15px 0 8px;
+            color: #101b32;
+        }
+
+        body.dark-mode .assistance-header h1 { color: #f8fafc; }
+
+        .assistance-header p {
+            color: #68758b;
+            line-height: 1.6;
+        }
+
+        body.dark-mode .assistance-header p { color: #94a3b8; }
+
+        .assistance-card {
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 22px;
+            box-shadow: 0 15px 45px rgba(16, 27, 50, 0.08);
+        }
+
+        body.dark-mode .assistance-card {
+            background: #101b32;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 19px;
+            margin: 0 0 20px;
+            color: #101b32;
+        }
+
+        body.dark-mode .section-title { color: #f1f5f9; }
+
+        .form-section { margin-bottom: 32px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width { grid-column: 1 / -1; }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #34415a;
+        }
+
+        body.dark-mode .form-group label { color: #cbd5e1; }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dce3ed;
+            border-radius: 11px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            outline: none;
+            background: #fbfcfe;
+            color: #101b32;
+            transition: 0.2s;
+        }
+
+        body.dark-mode .form-group input,
+        body.dark-mode .form-group select,
+        body.dark-mode .form-group textarea {
+            background: #172542;
+            border-color: rgba(148, 163, 184, 0.24);
+            color: #f8fafc;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #13b995;
+            box-shadow: 0 0 0 3px rgba(19, 185, 149, 0.16);
+        }
+
+        .form-group textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .location-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .location-btn {
+            border: 1px solid rgba(19, 185, 149, 0.35);
+            background: #e8f8f3;
+            color: #07866d;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .location-btn:hover { background: #d5f3e9; }
+        .location-btn:disabled { opacity: 0.65; cursor: wait; }
+
+        body.dark-mode .location-btn {
+            background: rgba(19, 185, 149, 0.14);
+            color: #5eead4;
+        }
+
+        body.dark-mode .location-btn:hover { background: rgba(19, 185, 149, 0.24); }
+
+        .location-note {
+            font-size: 12.5px;
+            color: #778399;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        body.dark-mode .location-note { color: #94a3b8; }
+
+        .location-note.loading {
+            padding: 10px 13px;
+            border-radius: 10px;
+            background: rgba(117, 101, 245, 0.1);
+            border: 1px solid rgba(117, 101, 245, 0.3);
+            color: #5b48e0;
+            font-weight: 600;
+        }
+
+        body.dark-mode .location-note.loading { color: #c4b5fd; }
+
+        .location-note.success,
+        .form-status.success {
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: #e5faf3;
+            border: 1px solid #6ee7b7;
+            color: #087e65;
+            font-weight: 700;
+        }
+
+        body.dark-mode .location-note.success,
+        body.dark-mode .form-status.success {
+            background: rgba(19, 185, 149, 0.15);
+            border-color: rgba(19, 185, 149, 0.45);
+            color: #5eead4;
+        }
+
+        .location-note.error,
+        .form-status.error {
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+            font-weight: 700;
+        }
+
+        body.dark-mode .location-note.error,
+        body.dark-mode .form-status.error {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(248, 113, 113, 0.45);
+            color: #fca5a5;
+        }
+
+        .submit-btn {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            background: linear-gradient(105deg, #13b995, #0c9c9b);
+            color: white;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: 0.25s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(19, 185, 149, 0.25);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+            transform: none;
+        }
+
+        .form-status {
+            margin-top: 16px;
+            font-size: 13.5px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .assistance-card { padding: 22px 17px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full-width { grid-column: auto; }
+            .assistance-header h1 { font-size: 29px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="assistance-wrapper">
+        <div class="top-links">
+            <a href="/" class="back-link">← Back to RouteWise</a>
+            <a href="{{ url_for('customer_dashboard') }}" class="back-link">My Dashboard →</a>
+        </div>
+
+        <div class="assistance-header">
+            <span class="tag">ROADSIDE SUPPORT · KOLKATA</span>
+            <h1>Need Help on the Road? 🛠️</h1>
+            <p>Tell us about your vehicle problem and Kolkata location.<br>
+               Our team will dispatch the nearest technician using A* routing.</p>
+        </div>
+
+        <div class="assistance-card">
+            <form id="assistanceForm">
+                <div class="form-section">
+                    <h2 class="section-title">👤 Your Details</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="fullName">Full Name *</label>
+                            <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">🚗 Vehicle Information</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="vehicleType">Vehicle Type *</label>
+                            <select id="vehicleType" name="vehicleType" required>
+                                <option value="">Select vehicle type</option>
+                                <option value="Bike">Bike</option>
+                                <option value="Scooter">Scooter</option>
+                                <option value="Car">Car</option>
+                                <option value="SUV">SUV</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleModel">Vehicle Model *</label>
+                            <input type="text" id="vehicleModel" name="vehicleModel" placeholder="e.g. Honda Activa" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="registrationNumber">Registration Number *</label>
+                            <input type="text" id="registrationNumber" name="registrationNumber" placeholder="e.g. WB 01 AB 1234" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">🔧 Problem Details</h2>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="problemCategory">Problem Category *</label>
+                            <select id="problemCategory" name="problemCategory" required>
+                                <option value="">Select your problem</option>
+                                <option value="Engine Problem">Engine Problem</option>
+                                <option value="Flat Tyre">Flat Tyre / Puncture</option>
+                                <option value="Battery Issue">Battery Issue</option>
+                                <option value="Brake Problem">Brake Problem</option>
+                                <option value="Fuel Problem">Fuel Problem</option>
+                                <option value="Electrical Issue">Electrical Issue</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="problemDescription">Describe Your Problem *</label>
+                            <textarea id="problemDescription" name="problemDescription" placeholder="Explain what happened to your vehicle..." required></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">📍 Your Current Location</h2>
+                    <div class="form-group">
+                        <label for="manualLocation">Enter Your Kolkata Location *</label>
+                        <input type="text" id="manualLocation" name="manualLocation" placeholder="Enter your Kolkata address or nearby landmark (e.g. Gariahat, Park Street)">
+                    </div>
+                    <div class="location-actions">
+                        <button type="button" class="location-btn" id="getLocationBtn">
+                            📍 Use My Current Location
+                        </button>
+                    </div>
+                    <p class="location-note" id="locationStatus" role="status" aria-live="polite">
+                        You can enter a Kolkata location manually or use GPS.
+                    </p>
+                    <input type="hidden" id="latitude" name="latitude">
+                    <input type="hidden" id="longitude" name="longitude">
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitRequestBtn">
+                    Submit Assistance Request →
+                </button>
+
+                <div class="form-status" id="assistanceStatus" role="status" aria-live="polite"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/assistance.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>
