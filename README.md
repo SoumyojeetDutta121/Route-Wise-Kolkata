@@ -112,26 +112,6 @@ python app.py
 ```
 Open **`http://127.0.0.1:5000`** in your browser.
 
----
-
-## 🔐 Demo Technician Credentials
-
-> **Note:** These are seeded **demo credentials** for testing the Technician Portal (`/technician/login`) locally. Passwords are stored hashed via Werkzeug.
-
-| ID | Technician | Base Area | Specialty | Demo Gmail | Password |
-| :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | Soumen Dutta | Salt Lake | Engine | `soumen.dutta@gmail.com` | `Tech@1001` |
-| 2 | Anish Das | Howrah | Tyre | `anish.das@gmail.com` | `Tech@1002` |
-| 3 | Soumik Ghosh | Park Street | Battery | `soumik.ghosh@gmail.com` | `Tech@1003` |
-| 4 | Parthib Das | Behala | Electrical | `parthib.das@gmail.com` | `Tech@1004` |
-| 5 | Arjun Singh | New Town | Fuel | `arjun.singh@gmail.com` | `Tech@1005` |
-| 6 | Anish Dutta | Shyambazar | General | `anish.dutta@gmail.com` | `Tech@1006` |
-| 7 | Anish Neogi | Garia | Engine | `anish.neogi@gmail.com` | `Tech@1007` |
-| 8 | Debjit Dey | Tollygunge | Tyre | `debjit.dey@gmail.com` | `Tech@1008` |
-| 9 | Prakash Verma | Dum Dum | Battery | `prakash.verma@gmail.com` | `Tech@1009` |
-| 10 | Rakesh Sanai | Esplanade | General | `rakesh.sanai@gmail.com` | `Tech@1010` |
-
----
 
 ## 🧪 Testing the End-to-End 3-Role Workflow
 
